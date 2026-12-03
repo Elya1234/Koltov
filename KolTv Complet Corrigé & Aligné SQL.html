@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KolTv — Plateforme Communautaire de Vidéos &amp; Cours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #e8eef7;
+      --bg-surface: rgba(255, 255, 255, 0.56);
+      --bg-subtle: rgba(255, 255, 255, 0.38);
+      --bg-hover: rgba(255, 255, 255, 0.72);
+      --glass-blur: blur(22px) saturate(165%);
+      --glass-border: rgba(255, 255, 255, 0.62);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-muted: #4b5563;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-gold: #b48a3c;
+      --accent-soft: rgba(29, 78, 216, 0.14);
+      --border-color: rgba(148, 163, 184, 0.28);
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-text: #065f46;
+      --error-bg: rgba(239, 68, 68, 0.18);
+      --error-text: #991b1b;
+      --warn-bg: rgba(245, 158, 11, 0.2);
+      --warn-text: #92400e;
+      --shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.18);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #090d16;
+        --bg-surface: rgba(20, 28, 45, 0.58);
+        --bg-subtle: rgba(30, 41, 66, 0.48);
+        --bg-hover: rgba(38, 52, 82, 0.75);
+        --glass-blur: blur(24px) saturate(170%);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent-primary: #60a5fa;
+        --accent-primary-hover: #93c5fd;
+        --accent-gold: #eab308;
+        --accent-soft: rgba(96, 165, 250, 0.18);
+        --border-color: rgba(148, 163, 184, 0.2);
+        --success-bg: rgba(16, 185, 129, 0.2);
+        --success-text: #6ee7b7;
+        --error-bg: rgba(248, 113, 113, 0.2);
+        --error-text: #fca5a5;
+        --warn-bg: rgba(245, 158, 11, 0.22);
+        --warn-text: #fcd34d;
+        --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.48);
+        --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.68);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(212, 175, 55, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(99, 102, 241, 0.16), transparent 48%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-primary), #2c52c9);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-text h1 {
+      font-family: 'Frank Ruhl Libre', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 440px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--bg-hover);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28), var(--glass-highlight);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-primary-hover), var(--accent-primary));
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-highlight);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-danger {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .library-drawer,
+    .hidden-panel-drawer {
+      display: none;
+      margin-bottom: 22px;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .library-drawer.open,
+    .hidden-panel-drawer.open {
+      display: block;
+    }
+
+    .pro-edu-banner {
+      border-left: 4px solid var(--accent-primary);
+      background-color: var(--accent-soft);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      color: var(--text-primary);
+    }
+
+    .moderation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .moderation-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--glass-border);
+    }
+
+    .library-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .library-collections-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .library-book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .library-book-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .library-book-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent-primary);
+    }
+
+    .library-reader {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      max-height: 520px;
+      overflow-y: auto;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .library-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .library-pane {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .library-pane-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .library-chapter-input {
+      width: 72px;
+      padding: 8px 10px;
+    }
+
+    .library-pane .library-reader {
+      background-color: transparent;
+      border: none;
+      padding: 6px 2px 0;
+      max-height: 500px;
+    }
+
+    .api-sources-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .api-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .file-drop-box {
+      border: 1.5px dashed var(--accent-primary);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .public-toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .local-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: rgba(180, 138, 60, 0.2);
+      color: var(--accent-gold);
+      margin-left: 6px;
+    }
+
+    .public-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      margin-left: 6px;
+    }
+
+    .pending-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      margin-left: 6px;
+    }
+
+    .report-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      margin-left: 6px;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .community-banner {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .community-banner p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .community-banner strong {
+      color: var(--text-primary);
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .glass-chart-card {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+      min-width: 0;
+    }
+
+    .glass-chart-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      scrollbar-width: thin;
+    }
+
+    .category-chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--glass-highlight);
+    }
+
+    .category-chip:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .category-chip.active {
+      background: linear-gradient(135deg, var(--accent-primary), #3b82f6);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .video-card {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .video-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md), var(--glass-highlight);
+      border-color: var(--accent-primary);
+    }
+
+    .thumbnail-wrapper {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .thumbnail-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .duration-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background-color: rgba(15, 18, 24, 0.85);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .video-card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .video-category-tag {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background-color: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .video-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-speaker {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .speaker-link {
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 3px;
+      transition: var(--transition);
+    }
+
+    .speaker-link:hover {
+      color: var(--accent-primary);
+      text-decoration-color: var(--accent-primary);
+    }
+
+    .share-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .video-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 56px 24px;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      max-width: 640px;
+      margin: 24px auto;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .status-box h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .status-box p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(9, 13, 22, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg), var(--glass-highlight);
+      animation: fadeInScale 0.18s ease-out;
+    }
+
+    .modal-panel.narrow {
+      max-width: 560px;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      z-index: 5;
+    }
+
+    .modal-header h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .close-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .player-container {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .player-container video,
+    .player-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .watch-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .watch-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .watch-description {
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .report-box {
+      display: none;
+      background-color: var(--bg-subtle);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .report-box.open {
+      display: block;
+    }
+
+    .comments-section h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .comment-form {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--bg-hover);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea.form-control {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-item {
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      box-shadow: var(--glass-highlight);
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comment-date {
+      color: var(--text-muted);
+    }
+
+    .comment-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: pre-line;
+    }
+
+    .feedback-msg {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feedback-msg.error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .library-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 12px 14px;
+      }
+      .search-box {
+        order: 3;
+        max-width: 100%;
+        flex-basis: 100%;
+      }
+      .chart-canvas-wrap {
+        height: 190px;
+      }
+      .video-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .modal-body {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE PRINCIPAL -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="resetHomeBtn" title="Retour à l'accueil">
+        <div class="brand-badge">KT</div>
+        <div class="brand-text">
+          <h1>KolTv</h1>
+          <span>Vidéos &amp; Cours Communautaires</span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Rechercher un cours, un rav, un thème..."
+          aria-label="Rechercher une vidéo"
+        />
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="openUploadModalBtn" class="btn btn-primary">
+          + Publier une vidéo
+        </button>
+        <button
+          type="button"
+          id="toggleHiddenProEduBtn"
+          class="btn btn-secondary"
+          style="padding: 8px 11px; font-size: 0.8rem; opacity: 0.82;"
+          title="Espace caché : Éducation Professionnelle (sans divertissement)"
+        >
+          🎓
+        </button>
+        <button
+          type="button"
+          id="toggleModerationDrawerBtn"
+          class="btn btn-secondary"
+          style="padding: 8px 11px; font-size: 0.8rem; opacity: 0.82;"
+          title="Modération : Approuver des vidéos et voir les signalements"
+        >
+          🛡️ <span id="pendingModBadge" style="font-size:0.75rem;"></span>
+        </button>
+        <button
+          type="button"
+          id="toggleHiddenLibraryBtn"
+          class="btn btn-secondary"
+          style="padding: 8px 11px; font-size: 0.8rem; opacity: 0.85;"
+          title="Ouvrir la bibliothèque complète Multi-API, Livres Locaux & Publics"
+        >
+          📖
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="container">
+    <!-- ESPACE CACHÉ : ÉDUCATION PROFESSIONNELLE (SANS DIVERTISSEMENT) -->
+    <section id="hiddenProEducationSection" class="hidden-panel-drawer" aria-label="Espace caché Éducation Professionnelle">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+        <h2 style="font-size: 1.02rem; font-weight: 700;">🎓 Espace Caché — Éducation Professionnelle (Sans Divertissement)</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="addProEduVideoBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem;">
+            + Ajouter un cours Pro
+          </button>
+          <button type="button" id="closeHiddenProEduBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Masquer
+          </button>
+        </div>
+      </div>
+
+      <div class="pro-edu-banner">
+        <strong>Charte stricte sans divertissement :</strong> Cette section cachée regroupe exclusivement des vidéos d'éducation professionnelle, formations techniques, métiers, bureautique, gestion et apprentissage sérieux. Aucun contenu de divertissement n'est affiché ici.
+      </div>
+
+      <div class="categories-bar" id="proEduSubcategoriesBar" style="margin-bottom: 14px;">
+        <button type="button" class="category-chip active" data-pro-sub="Toutes">Tous les cours Pro</button>
+        <button type="button" class="category-chip" data-pro-sub="Informatique & Digital">Informatique &amp; Digital</button>
+        <button type="button" class="category-chip" data-pro-sub="Gestion & Comptabilité">Gestion &amp; Comptabilité</button>
+        <button type="button" class="category-chip" data-pro-sub="Langues & Communication">Langues &amp; Communication</button>
+        <button type="button" class="category-chip" data-pro-sub="Métiers & Artisanat">Métiers &amp; Artisanat</button>
+      </div>
+
+      <div id="proEducationVideosGrid" class="video-grid"></div>
+    </section>
+
+    <!-- PANNEAU DE MODÉRATION : APPROUVER DES VIDÉOS & TRAITER LES SIGNALEMENTS -->
+    <section id="moderationDrawer" class="hidden-panel-drawer" aria-label="Modération et approbation des vidéos">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+        <h2 style="font-size: 1.02rem; font-weight: 700;">🛡️ Espace Administrateur — Approuver les vidéos &amp; Vidéos signalées</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="changeAdminPwdBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; display: none;">
+            🔑 Modifier le mot de passe
+          </button>
+          <button type="button" id="lockAdminSessionBtn" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem; display: none;">
+            🔒 Verrouiller
+          </button>
+          <button type="button" id="closeModerationDrawerBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Fermer
+          </button>
+        </div>
+      </div>
+
+      <div id="adminLoginGate" style="padding: 16px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--glass-border); max-width: 460px;">
+        <div id="adminGateTitle" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 6px;">
+          🔐 Accès Administrateur Verrouillé
+        </div>
+        <p id="adminGateDesc" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+          Saisissez votre mot de passe administrateur pour accéder à la file de modération et aux signalements.
+        </p>
+        <div id="adminLoginFeedback" class="feedback-msg"></div>
+        <form id="adminLoginForm" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="password" id="adminPasswordInput" class="form-control" style="flex: 1; min-width: 180px;" placeholder="Mot de passe administrateur (4 car. min)" autocomplete="current-password" minlength="4" required />
+          <button type="submit" id="unlockAdminBtn" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.84rem;">
+            Déverrouiller
+          </button>
+        </form>
+      </div>
+
+      <div id="adminChangePwdBox" style="display: none; padding: 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--glass-border); max-width: 480px; margin-bottom: 12px;">
+        <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 8px;">Changer le mot de passe administrateur</div>
+        <form id="adminChangePwdForm" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="password" id="newAdminPasswordInput" class="form-control" style="flex: 1; min-width: 180px;" placeholder="Nouveau mot de passe (4 car. min)" autocomplete="new-password" minlength="4" required />
+          <button type="submit" class="btn btn-primary" style="padding: 7px 12px; font-size: 0.8rem;">Enregistrer</button>
+          <button type="button" id="cancelChangePwdBtn" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.8rem;">Annuler</button>
+        </form>
+      </div>
+
+      <div id="adminAuthenticatedContent" style="display: none;">
+        <div id="moderationFeedback" class="feedback-msg"></div>
+        <div id="moderationListContainer" class="moderation-list"></div>
+      </div>
+    </section>
+
+    <!-- BIBLIOTHÈQUE COMPLÈTE MULTI-API, PDF DIRECT, INDEXEDDB & PUBLIC -->
+    <section id="hiddenTorahLibrary" class="library-drawer" aria-label="Bibliothèque de livres de Torah">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+        <h2 style="font-size: 1rem; font-weight: 700;">Bibliothèque 100% Torah Multi-API, PDF &amp; Livres Locaux / Publics</h2>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <label class="public-toggle-label" title="Partager aussi le livre ajouté avec tous les visiteurs via Supabase">
+            <input type="checkbox" id="publishLocalBookPublicCheckbox" />
+            Publier en public
+          </label>
+          <label for="localBookFileInput" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem; cursor: pointer;">
+            + Ajouter un livre (PDF / TXT)
+          </label>
+          <input type="file" id="localBookFileInput" accept=".pdf,.txt,.md,.html,.htm,application/pdf,text/plain" multiple style="display: none;" />
+          <button type="button" id="closeHiddenLibraryBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Masquer
+          </button>
+        </div>
+      </div>
+
+      <div id="libraryStatusBanner" class="feedback-msg"></div>
+
+      <div class="api-sources-strip" aria-label="APIs connectées">
+        <span>Sources connectées :</span>
+        <span class="api-badge">IndexedDB Persistant</span>
+        <span class="api-badge">Livres Publics (Supabase)</span>
+        <span class="api-badge">Sefaria API</span>
+        <span class="api-badge">HebrewBooks / Archive PDF</span>
+        <span class="api-badge">Hebcal API</span>
+      </div>
+
+      <div class="library-controls">
+        <input
+          type="text"
+          id="torahSearchInput"
+          class="form-control"
+          style="flex: 1; min-width: 220px;"
+          placeholder="Rechercher un livre, מפרש, livre local/public ou cours..."
+        />
+        <button type="button" id="webDeepSearchBtn" class="btn btn-secondary" style="padding: 9px 12px; font-size: 0.82rem;">
+          Chercher sur toutes les APIs
+        </button>
+        <button type="button" id="toggleSplitPaneBtn" class="btn btn-secondary" style="padding: 9px 12px; font-size: 0.82rem;">
+          2 livres côte à côte : ON
+        </button>
+        <button type="button" id="loadParashaHebcalBtn" class="btn btn-secondary" style="padding: 9px 12px; font-size: 0.82rem;">
+          Paracha (Hebcal)
+        </button>
+      </div>
+
+      <div class="library-collections-bar" id="libraryCollectionsBar">
+        <button type="button" class="category-chip active" data-lib-filter="Tous">Tous les livres (100%)</button>
+        <button type="button" class="category-chip" data-lib-filter="Livres Locaux & Publics">Livres Locaux &amp; Publics</button>
+        <button type="button" class="category-chip" data-lib-filter="Mefarshim Shulchan Arukh">מפרשי שולחן ערוך</button>
+        <button type="button" class="category-chip" data-lib-filter="Mefarshim Guémara">מפרשי הגמרא</button>
+        <button type="button" class="category-chip" data-lib-filter="Rambam & Mefarshim">רמב״ם ומפרשיו</button>
+        <button type="button" class="category-chip" data-lib-filter="Tanakh & Mefarshim">תנ״ך, מדרש וזוהר</button>
+        <button type="button" class="category-chip" data-lib-filter="Tradition Tunisienne">Livres Tunisiens</button>
+        <button type="button" class="category-chip" data-lib-filter="Tradition Djerbienne">Livres Djerbiens</button>
+        <button type="button" class="category-chip" data-lib-filter="Halakha & Moussar">Halakha, Moussar &amp; Hassidout</button>
+      </div>
+
+      <div id="torahBooksGrid" class="library-book-list"></div>
+
+      <div id="torahSplitContainer" class="library-split-grid">
+        <div class="library-pane" id="torahPane1">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-primary);">Livre 1</div>
+          <div class="library-pane-controls">
+            <input
+              type="text"
+              id="torahRefInput"
+              class="form-control"
+              style="flex: 1; min-width: 140px;"
+              value="Shulchan Arukh, Orach Chayim"
+              placeholder="Livre / Référence 1"
+            />
+            <button type="button" id="prevChapterBtn1" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page précédente">◀</button>
+            <input
+              type="number"
+              id="torahChapterInput1"
+              class="form-control library-chapter-input"
+              min="1"
+              value="1"
+              aria-label="Chapitre ou Siman livre 1"
+            />
+            <button type="button" id="nextChapterBtn1" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page suivante">▶</button>
+            <button type="button" id="loadTorahRefBtn" class="btn btn-primary" style="padding: 8px 12px; font-size: 0.84rem;">
+              Lire
+            </button>
+            <button type="button" id="loadPdfDirectBtn1" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.8rem;" title="Afficher directement le PDF">
+              PDF
+            </button>
+          </div>
+          <div id="torahReaderBox" class="library-reader">
+            Sélectionnez un livre dans la liste ou cliquez sur <strong>+ Ajouter un livre (PDF / TXT)</strong> : vos fichiers sont sauvegardés automatiquement dans votre navigateur (IndexedDB) et peuvent être publiés en public.
+          </div>
+        </div>
+
+        <div class="library-pane" id="torahPane2">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-gold);">Livre 2 (Côte à côte)</div>
+          <div class="library-pane-controls">
+            <input
+              type="text"
+              id="torahRefInput2"
+              class="form-control"
+              style="flex: 1; min-width: 140px;"
+              value="Mishnah Berurah"
+              placeholder="Livre / Référence 2"
+            />
+            <button type="button" id="prevChapterBtn2" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page précédente">◀</button>
+            <input
+              type="number"
+              id="torahChapterInput2"
+              class="form-control library-chapter-input"
+              min="1"
+              value="1"
+              aria-label="Chapitre ou Siman livre 2"
+            />
+            <button type="button" id="nextChapterBtn2" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page suivante">▶</button>
+            <button type="button" id="loadTorahRefBtn2" class="btn btn-primary" style="padding: 8px 12px; font-size: 0.84rem;">
+              Lire
+            </button>
+            <button type="button" id="loadPdfDirectBtn2" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.8rem;" title="Afficher directement le PDF">
+              PDF
+            </button>
+          </div>
+          <div id="torahReaderBox2" class="library-reader">
+            Choisissez un second livre (en ligne, local ou public) pour étudier deux textes côte à côte.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="community-banner">
+      <p>
+        <strong>Espace dédié à l'étude, l'éthique et la transmission :</strong>
+        Partagez des contenus édifiants, respectueux et accessibles à toute la famille.
+      </p>
+      <span id="videoCountBadge" style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
+        Chargement...
+      </span>
+    </div>
+
+    <!-- GRAPHIQUES STATISTIQUES RESPONSIVES -->
+    <section class="analytics-grid" aria-label="Statistiques des cours">
+      <div class="glass-chart-card">
+        <h2>Répartition des vidéos par catégorie</h2>
+        <div class="chart-canvas-wrap">
+          <canvas id="categoryChartCanvas"></canvas>
+        </div>
+      </div>
+      <div class="glass-chart-card">
+        <h2>Vues par catégorie</h2>
+        <div class="chart-canvas-wrap">
+          <canvas id="viewsChartCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRE DE CATÉGORIES -->
+    <nav class="categories-bar" id="categoriesBar" aria-label="Catégories de vidéos">
+      <button type="button" class="category-chip active" data-category="Toutes">Toutes</button>
+      <button type="button" class="category-chip" data-category="Paracha & Guémara">Paracha &amp; Guémara</button>
+      <button type="button" class="category-chip" data-category="Moussar & Éthique">Moussar &amp; Éthique</button>
+      <button type="button" class="category-chip" data-category="Chabbat & Fêtes">Chabbat &amp; Fêtes</button>
+      <button type="button" class="category-chip" data-category="Histoire & Patrimoine">Histoire &amp; Patrimoine</button>
+      <button type="button" class="category-chip" data-category="Famille & Éducation">Famille &amp; Éducation</button>
+    </nav>
+
+    <!-- ZONE D'AFFICHAGE DES VIDÉOS -->
+    <section id="videosContainer" class="video-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- MODALE LECTEUR VIDÉO + SIGNALEMENT + APPROBATION + COMMENTAIRES -->
+  <div class="modal-backdrop" id="watchModal" role="dialog" aria-modal="true" aria-labelledby="watchModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="watchModalTitle">Lecture de la vidéo</h2>
+        <button type="button" class="close-btn" id="closeWatchModalBtn" aria-label="Fermer le lecteur">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="player-container" id="playerContainer"></div>
+
+        <h3 class="watch-title" id="watchVideoTitle"></h3>
+        <div class="watch-meta-row">
+          <div>
+            <strong id="watchVideoSpeaker"></strong> &bull;
+            <span id="watchVideoCategory" class="video-category-tag"></span>
+            <span id="watchApprovalStatusBadge"></span>
+          </div>
+          <div class="share-row">
+            <span id="watchVideoViews"></span> &bull;
+            <span id="watchVideoDate"></span>
+            <button type="button" id="shareVideoBtn" class="btn btn-secondary" style="padding: 6px 11px; font-size: 0.8rem;">
+              🔗 Partager
+            </button>
+            <button type="button" id="toggleReportBoxBtn" class="btn btn-danger" style="padding: 6px 11px; font-size: 0.8rem;">
+              🚩 Signaler
+            </button>
+            <button type="button" id="approveActiveVideoBtn" class="btn btn-success" style="padding: 6px 11px; font-size: 0.8rem; display: none;">
+              ✅ Approuver
+            </button>
+          </div>
+        </div>
+        <div id="shareFeedback" class="feedback-msg"></div>
+
+        <div id="reportVideoBox" class="report-box">
+          <h4 style="font-size: 0.94rem; font-weight: 700; color: var(--error-text); margin-bottom: 8px;">
+            🚩 Signaler cette vidéo aux modérateurs
+          </h4>
+          <div id="reportFeedback" class="feedback-msg"></div>
+          <form id="reportVideoForm" class="comment-form" style="margin-bottom: 0;">
+            <div class="form-group">
+              <label for="reportReasonSelect">Motif du signalement *</label>
+              <select id="reportReasonSelect" class="form-control" required>
+                <option value="Divertissement / Hors-sujet dans Éducation Pro">Divertissement / Hors-sujet dans Éducation Pro</option>
+                <option value="Contenu inapproprié ou non conforme">Contenu inapproprié ou non conforme</option>
+                <option value="Lien vidéo cassé ou erreur technique">Lien vidéo cassé ou erreur technique</option>
+                <option value="Doublon ou spam">Doublon ou spam</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reportDetailsInput">Précisions complémentaires (optionnel)</label>
+              <input type="text" id="reportDetailsInput" class="form-control" maxlength="300" placeholder="Expliquez brièvement le problème..." />
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+              <button type="button" id="cancelReportBtn" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">Annuler</button>
+              <button type="submit" id="submitReportBtn" class="btn btn-danger" style="padding: 7px 14px; font-size: 0.82rem;">Envoyer le signalement</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="watch-description" id="watchVideoDescription"></div>
+
+        <div class="comments-section">
+          <h3>Commentaires de la communauté (<span id="commentsCount">0</span>)</h3>
+
+          <div id="commentFeedback" class="feedback-msg"></div>
+
+          <form id="commentForm" class="comment-form">
+            <div class="form-group">
+              <label for="commentAuthor">Votre prénom ou pseudo *</label>
+              <input type="text" id="commentAuthor" class="form-control" placeholder="Ex. David L." required maxlength="60" />
+            </div>
+            <div class="form-group">
+              <label for="commentContent">Votre message *</label>
+              <textarea id="commentContent" class="form-control" placeholder="Partagez un mot d'encouragement ou une question..." required maxlength="600"></textarea>
+            </div>
+            <div>
+              <button type="submit" id="submitCommentBtn" class="btn btn-primary">Publier le commentaire</button>
+            </div>
+          </form>
+
+          <div id="commentsList" class="comment-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE AJOUT DE VIDÉO -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2 id="uploadModalTitle">Publier une nouvelle vidéo</h2>
+        <button type="button" class="close-btn" id="closeUploadModalBtn" aria-label="Fermer la fenêtre">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="uploadFeedback" class="feedback-msg"></div>
+
+        <form id="uploadVideoForm" class="comment-form">
+          <div class="form-group">
+            <label for="videoTitle">Titre de la vidéo / du cours *</label>
+            <input type="text" id="videoTitle" class="form-control" required maxlength="140" />
+          </div>
+
+          <div class="form-group">
+            <label for="videoSpeaker">Intervenant / Formateur / Rav *</label>
+            <input type="text" id="videoSpeaker" class="form-control" required maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label class="public-toggle-label" style="padding: 8px 10px; border-radius: 10px; background: var(--accent-soft);">
+              <input type="checkbox" id="isProEducationCheckbox" />
+              🎓 Placer dans l'espace caché « Éducation Professionnelle » (strictement sans divertissement)
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="videoCategory">Catégorie *</label>
+            <select id="videoCategory" class="form-control" required>
+              <option value="Paracha & Guémara">Paracha &amp; Guémara</option>
+              <option value="Moussar & Éthique">Moussar &amp; Éthique</option>
+              <option value="Chabbat & Fêtes">Chabbat &amp; Fêtes</option>
+              <option value="Histoire & Patrimoine">Histoire &amp; Patrimoine</option>
+              <option value="Famille & Éducation">Famille &amp; Éducation</option>
+              <option value="Informatique & Digital">[Pro] Informatique &amp; Digital</option>
+              <option value="Gestion & Comptabilité">[Pro] Gestion &amp; Comptabilité</option>
+              <option value="Langues & Communication">[Pro] Langues &amp; Communication</option>
+              <option value="Métiers & Artisanat">[Pro] Métiers &amp; Artisanat</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="localVideoFileInput">Option A : Choisir une vidéo depuis votre appareil (MP4, WebM, MOV...)</label>
+            <div class="file-drop-box">
+              <input type="file" id="localVideoFileInput" accept="video/*" />
+              <span id="localVideoFileInfo" style="font-size: 0.78rem; color: var(--text-muted);">
+                Sauvegardée localement dans votre navigateur (IndexedDB) et soumise à modération si publiée.
+              </span>
+              <label class="public-toggle-label">
+                <input type="checkbox" id="publishVideoPublicCheckbox" />
+                Soumettre pour publication publique (Supabase Storage)
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="videoUrl">Option B : Lien direct de la vidéo (.mp4) ou lien YouTube</label>
+            <input type="url" id="videoUrl" class="form-control" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="localThumbnailFileInput">Miniature locale (optionnel) ou lien image</label>
+            <input type="file" id="localThumbnailFileInput" accept="image/*" style="margin-bottom: 6px;" />
+            <input type="url" id="videoThumbnail" class="form-control" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="videoDuration">Durée approximative</label>
+            <input type="text" id="videoDuration" class="form-control" maxlength="15" />
+          </div>
+
+          <div class="form-group">
+            <label for="videoDescription">Description / Résumé</label>
+            <textarea id="videoDescription" class="form-control" maxlength="1500"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+            <button type="button" id="cancelUploadBtn" class="btn btn-secondary">Annuler</button>
+            <button type="submit" id="submitVideoBtn" class="btn btn-primary">Mettre en ligne</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rawApiUrl = localStorage.getItem("koltv_supabase_url") || "https://wpskbwobfxfrgbttgazv.supabase.co";
+    const SUPABASE_URL = rawApiUrl.trim().replace(/\/rest\/v1\/?$/i, "");
+    const SUPABASE_ANON_KEY = "sb_publishable_xwt5ClgUd8AjZ4RXupi-Ow_BWebJ7dV";
+    const STORAGE_BUCKET = "koltv-media";
+
+    let supabaseClient = null;
+    function initSupabaseClient() {
+      supabaseClient = null;
+      try {
+        if (
+          window.supabase &&
+          SUPABASE_URL.startsWith("https://") &&
+          !SUPABASE_URL.includes("VOTRE-PROJET-ID") &&
+          SUPABASE_ANON_KEY.length > 0 &&
+          !SUPABASE_ANON_KEY.includes("VOTRE-CLE-ANON")
+        ) {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (initError) {
+        console.error("Erreur d'initialisation Supabase :", initError);
+      }
+    }
+
+    initSupabaseClient();
+
+    const IDB_NAME = "koltv_offline_media_db";
+    const IDB_VERSION = 1;
+
+    function openKolTvIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB non supporté"));
+          return;
+        }
+        const request = indexedDB.open(IDB_NAME, IDB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains("videos")) {
+            db.createObjectStore("videos", { keyPath: "id" });
+          }
+          if (!db.objectStoreNames.contains("books")) {
+            db.createObjectStore("books", { keyPath: "id" });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveRecordToIDB(storeName, record) {
+      try {
+        const db = await openKolTvIndexedDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          tx.objectStore(storeName).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn("Sauvegarde IndexedDB ignorée :", err);
+        return false;
+      }
+    }
+
+    async function getAllRecordsFromIDB(storeName) {
+      try {
+        const db = await openKolTvIndexedDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.warn("Lecture IndexedDB ignorée :", err);
+        return [];
+      }
+    }
+
+    function sanitizeStorageFileName(fileName) {
+      const extMatch = String(fileName || "").match(/(\.[a-zA-Z0-9]{1,8})$/);
+      const ext = extMatch ? extMatch[1].toLowerCase() : "";
+      const base = String(fileName || "fichier")
+        .replace(/\.[^.]+$/, "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .slice(0, 60) || "media";
+      return `${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${base}${ext}`;
+    }
+
+    async function uploadFileToSupabasePublic(folder, file) {
+      if (!supabaseClient || !file) return null;
+      const safePath = `${folder}/${sanitizeStorageFileName(file.name)}`;
+      const { error: uploadErr } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(safePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type || undefined
+        });
+
+      if (uploadErr) {
+        throw uploadErr;
+      }
+
+      const { data: pubData } = supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(safePath);
+
+      return pubData && pubData.publicUrl ? pubData.publicUrl : null;
+    }
+
+    const PRO_EDU_CATEGORIES = [
+      "Informatique & Digital",
+      "Gestion & Comptabilité",
+      "Langues & Communication",
+      "Métiers & Artisanat"
+    ];
+
+    const ENTERTAINMENT_BLOCKLIST_WORDS = [
+      "humour",
+      "blague",
+      "sketch",
+      "parodie",
+      "divertissement",
+      "prank",
+      "jeu vidéo",
+      "gaming",
+      "clip musical",
+      "téléréalité",
+      "stand-up"
+    ];
+
+    function isProEducationVideo(video) {
+      if (!video) return false;
+      if (video.is_pro_education === true) return true;
+      if (PRO_EDU_CATEGORIES.includes(video.category)) return true;
+      if (typeof video.description === "string" && video.description.includes("[PRO_EDUCATION]")) return true;
+      return false;
+    }
+
+    function containsEntertainmentContent(title, description) {
+      const combined = `${title || ""} ${description || ""}`.toLowerCase();
+      return ENTERTAINMENT_BLOCKLIST_WORDS.some((word) => combined.includes(word));
+    }
+
+    const TALMUD_TRACTATES = [
+      { en: "Berakhot", he: "ברכות" }, { en: "Shabbat", he: "שבת" }, { en: "Eruvin", he: "עירובין" },
+      { en: "Pesachim", he: "פסחים" }, { en: "Shekalim", he: "שקלים" }, { en: "Yoma", he: "יומא" },
+      { en: "Sukkah", he: "סוכה" }, { en: "Beitzah", he: "ביצה" }, { en: "Rosh Hashanah", he: "ראש השנה" },
+      { en: "Taanit", he: "תענית" }, { en: "Megillah", he: "מגילה" }, { en: "Moed Katan", he: "מועד קטן" },
+      { en: "Hagigah", he: "חגיגה" }, { en: "Yevamot", he: "יבמות" }, { en: "Ketubot", he: "כתובות" },
+      { en: "Nedarim", he: "נדרים" }, { en: "Nazir", he: "נזיר" }, { en: "Sotah", he: "סוטה" },
+      { en: "Gittin", he: "גיטין" }, { en: "Kiddushin", he: "קידושין" }, { en: "Bava Kamma", he: "בבא קמא" },
+      { en: "Bava Metzia", he: "בבא מציעא" }, { en: "Bava Batra", he: "בבא בתרא" }, { en: "Sanhedrin", he: "סנהדרין" },
+      { en: "Makkot", he: "מכות" }, { en: "Shevuot", he: "שבועות" }, { en: "Avodah Zarah", he: "עבודה זרה" },
+      { en: "Horayot", he: "הוריות" }, { en: "Zevachim", he: "זבחים" }, { en: "Menachot", he: "מנחות" },
+      { en: "Chullin", he: "חולין" }, { en: "Bekhorot", he: "בכורות" }, { en: "Arakhin", he: "ערכין" },
+      { en: "Temurah", he: "תמורה" }, { en: "Keritot", he: "כריתות" }, { en: "Meilah", he: "מעילה" },
+      { en: "Tamid", he: "תמיד" }, { en: "Niddah", he: "נידה" }
+    ];
+
+    const MEFARSHIM_GEMARA_PREFIXES = [
+      { en: "Rashi on", he: "רש״י על" }, { en: "Tosafot on", he: "תוספות על" }, { en: "Rosh on", he: "רא״ש על" },
+      { en: "Rif", he: "רי״ף" }, { en: "Ramban on", he: "רמב״ן על" }, { en: "Rashba on", he: "רשב״א על" },
+      { en: "Ritva on", he: "ריטב״א על" }, { en: "Ran on", he: "ר״ן על" }, { en: "Meiri on", he: "מאירי על" },
+      { en: "Nimukei Yosef on", he: "נימוקי יוסף על" }, { en: "Maharsha on", he: "מהרש״א על" }, { en: "Maharam on", he: "מהר״ם על" },
+      { en: "Maharam Shif on", he: "מהר״ם שיף על" }, { en: "Pnei Yehoshua on", he: "פני יהושע על" },
+      { en: "Chiddushei Rabbi Akiva Eiger on", he: "חידושי רבי עקיבא איגר על" }, { en: "Sfat Emet on", he: "שפת אמת על" },
+      { en: "Rashash on", he: "רש״ש על" }, { en: "Tosafot HaRosh on", he: "תוספות הרא״ש על" },
+      { en: "Tosafot Yeshanim on", he: "תוספות ישנים על" }, { en: "Mordechai on", he: "מרדכי על" },
+      { en: "Hagahot Maimoniot on", he: "הגהות מיימוניות על" }, { en: "Shitah Mekubetzet on", he: "שיטה מקובצת על" }
+    ];
+
+    const GENERATED_MEFARSHIM_GEMARA = [];
+    for (const tr of TALMUD_TRACTATES) {
+      GENERATED_MEFARSHIM_GEMARA.push({ title: tr.en, heTitle: `גמרא ${tr.he}`, category: "Mefarshim Guémara" });
+      for (const m of MEFARSHIM_GEMARA_PREFIXES) {
+        const fullEn = m.en === "Rif" ? `Rif ${tr.en}` : `${m.en} ${tr.en}`;
+        GENERATED_MEFARSHIM_GEMARA.push({ title: fullEn, heTitle: `${m.he} ${tr.he}`, category: "Mefarshim Guémara" });
+      }
+    }
+
+    const SHULCHAN_ARUKH_BOOKS = [
+      { title: "Shulchan Arukh, Orach Chayim", heTitle: "שולחן ערוך אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh, Yoreh De'ah", heTitle: "שולחן ערוך יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh, Even HaEzer", heTitle: "שולחן ערוך אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh, Choshen Mishpat", heTitle: "שולחן ערוך חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Magen Avraham", heTitle: "מגן אברהם על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Turei Zahav on Shulchan Arukh, Orach Chayim", heTitle: "ט״ז על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Mishnah Berurah", heTitle: "משנה ברורה — חפץ חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Biur Halacha", heTitle: "ביאור הלכה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Kaf HaChaim on Shulchan Arukh, Orach Chayim", heTitle: "כף החיים על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Arukh HaShulchan, Orach Chayim", heTitle: "ערוך השולחן אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Siftei Kohen on Shulchan Arukh, Yoreh De'ah", heTitle: "ש״ך על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pitchei Teshuva on Shulchan Arukh, Yoreh De'ah", heTitle: "פתחי תשובה על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Chelkat Mechokek", heTitle: "חלקת מחוקק על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Shmuel", heTitle: "בית שמואל על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Me'irat Einayim (Sma)", heTitle: "סמ״ע — מאירת עיניים על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Ketzot HaChoshen", heTitle: "קצות החושן על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Netivot HaMishpat", heTitle: "נתיבות המשפט על חושן משפט", category: "Mefarshim Shulchan Arukh" }
+    ];
+
+    const RAMBAM_BOOKS = [
+      { title: "Mishneh Torah, Foundations of the Torah", heTitle: "רמב״ם — הלכות יסודי התורה", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Repentance", heTitle: "רמב״ם — הלכות תשובה", category: "Rambam & Mefarshim" },
+      { title: "Kesef Mishneh", heTitle: "כסף משנה על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Maggid Mishneh", heTitle: "מגיד משנה על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Or Sameach", heTitle: "אור שמח על הרמב״ם", category: "Rambam & Mefarshim" }
+    ];
+
+    const TANAKH_BOOKS = [
+      { title: "Genesis", heTitle: "בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Exodus", heTitle: "שמות", category: "Tanakh & Mefarshim" },
+      { title: "Leviticus", heTitle: "ויקרא", category: "Tanakh & Mefarshim" },
+      { title: "Numbers", heTitle: "במדבר", category: "Tanakh & Mefarshim" },
+      { title: "Deuteronomy", heTitle: "דברים", category: "Tanakh & Mefarshim" },
+      { title: "Rashi on Genesis", heTitle: "רש״י על בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Psalms", heTitle: "תהילים", category: "Tanakh & Mefarshim" },
+      { title: "Zohar", heTitle: "ספר הזוהר הקדוש", category: "Tanakh & Mefarshim" }
+    ];
+
+    const CURATED_LIBRARY_BOOKS = [
+      ...SHULCHAN_ARUKH_BOOKS,
+      ...GENERATED_MEFARSHIM_GEMARA,
+      ...RAMBAM_BOOKS,
+      ...TANAKH_BOOKS,
+      { title: "Brit Kehouna", heTitle: "ברית כהונה — תוניס / ג׳רבה", category: "Tradition Tunisienne" },
+      { title: "Zera David", heTitle: "זרע דוד — תוניס", category: "Tradition Tunisienne" },
+      { title: "Choulhan Gavoha", heTitle: "שולחן גבוה — תוניס", category: "Tradition Tunisienne" },
+      { title: "Makel Noam", heTitle: "מקל נועם — תוניס", category: "Tradition Tunisienne" },
+      { title: "Kessef Nivhar", heTitle: "כסף נבחר — תוניס", category: "Tradition Tunisienne" },
+      { title: "Erech HaShulchan", heTitle: "ערך השולחן — רבי יצחק טייב (תוניס)", category: "Tradition Tunisienne" },
+      { title: "Brit Kehouna Djerba", heTitle: "ברית כהונה — רבי כלפון משה הכהן (ג׳רבה)", category: "Tradition Djerbienne" },
+      { title: "Shoel VeNishal", heTitle: "שואל ונשאל — רבי כלפון משה הכהן (ג׳רבה)", category: "Tradition Djerbienne" },
+      { title: "Ben Ish Hai", heTitle: "בן איש חי", category: "Halakha & Moussar" },
+      { title: "Nefesh HaChaim", heTitle: "נפש החיים", category: "Halakha & Moussar" },
+      { title: "Mesillat Yesharim", heTitle: "מסילת ישרים", category: "Halakha & Moussar" },
+      { title: "Pirkei Avot", heTitle: "פרקי אבות", category: "Halakha & Moussar" }
+    ];
+
+    const KNOWN_HEBREWBOOKS_VOLUMES = [
+      {
+        keywords: ["brit kehouna", "brit kehuna", "brit kehunah", "ברית כהונה"],
+        volumes: [
+          { title: "ברית כהונה — חלק א׳ (אורח חיים) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37388" },
+          { title: "ברית כהונה — חלק ב׳ (יורה דעה) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37389" },
+          { title: "ברית כהונה — חלק ג׳ (אבן העזר) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37390" },
+          { title: "ברית כהונה — חלק ד׳ (חושן משפט) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37391" }
+        ]
+      },
+      {
+        keywords: ["shoel venishal", "שואל ונשאל"],
+        volumes: [
+          { title: "שו״ת שואל ונשאל — חלק א׳ — רבי כלפון משה הכהן (ג׳רבה)", hbId: "1455" },
+          { title: "שו״ת שואל ונשאל — חלק ב׳ — רבי כלפון משה הכהן (ג׳רבה)", hbId: "1456" }
+        ]
+      },
+      {
+        keywords: ["zera david", "זרע דוד"],
+        volumes: [{ title: "זרע דוד — תוניס", hbId: "40653" }]
+      }
+    ];
+
+    const activeObjectUrls = new Set();
+    function trackObjectUrl(blobOrFile) {
+      const url = URL.createObjectURL(blobOrFile);
+      activeObjectUrls.add(url);
+      return url;
+    }
+
+    const state = {
+      allVideos: [],
+      videos: [],
+      localVideos: [],
+      selectedCategory: "Toutes",
+      selectedProSubcategory: "Toutes",
+      searchQuery: "",
+      activeVideo: null,
+      comments: [],
+      categoryChart: null,
+      viewsChart: null,
+      torahBooks: [...CURATED_LIBRARY_BOOKS],
+      customBooksMap: new Map(),
+      selectedLibraryFilter: "Tous",
+      torahLibraryLoaded: false,
+      activeLibraryPane: 1,
+      sessionAdminPasscode: "",
+      adminInitialized: true
+    };
+
+    const DEFAULT_THUMBNAIL =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%231e293b'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23e2e8f0' font-family='sans-serif' font-size='26'%3EKolTv%3C/text%3E%3C/svg%3E";
+
+    const dom = {
+      videosContainer: document.getElementById("videosContainer"),
+      videoCountBadge: document.getElementById("videoCountBadge"),
+      categoriesBar: document.getElementById("categoriesBar"),
+      searchInput: document.getElementById("searchInput"),
+      resetHomeBtn: document.getElementById("resetHomeBtn"),
+      toggleHiddenProEduBtn: document.getElementById("toggleHiddenProEduBtn"),
+      closeHiddenProEduBtn: document.getElementById("closeHiddenProEduBtn"),
+      hiddenProEducationSection: document.getElementById("hiddenProEducationSection"),
+      addProEduVideoBtn: document.getElementById("addProEduVideoBtn"),
+      proEduSubcategoriesBar: document.getElementById("proEduSubcategoriesBar"),
+      proEducationVideosGrid: document.getElementById("proEducationVideosGrid"),
+      toggleModerationDrawerBtn: document.getElementById("toggleModerationDrawerBtn"),
+      closeModerationDrawerBtn: document.getElementById("closeModerationDrawerBtn"),
+      moderationDrawer: document.getElementById("moderationDrawer"),
+      adminLoginGate: document.getElementById("adminLoginGate"),
+      adminGateTitle: document.getElementById("adminGateTitle"),
+      adminGateDesc: document.getElementById("adminGateDesc"),
+      adminLoginForm: document.getElementById("adminLoginForm"),
+      adminPasswordInput: document.getElementById("adminPasswordInput"),
+      unlockAdminBtn: document.getElementById("unlockAdminBtn"),
+      adminLoginFeedback: document.getElementById("adminLoginFeedback"),
+      adminAuthenticatedContent: document.getElementById("adminAuthenticatedContent"),
+      changeAdminPwdBtn: document.getElementById("changeAdminPwdBtn"),
+      lockAdminSessionBtn: document.getElementById("lockAdminSessionBtn"),
+      adminChangePwdBox: document.getElementById("adminChangePwdBox"),
+      adminChangePwdForm: document.getElementById("adminChangePwdForm"),
+      newAdminPasswordInput: document.getElementById("newAdminPasswordInput"),
+      cancelChangePwdBtn: document.getElementById("cancelChangePwdBtn"),
+      moderationFeedback: document.getElementById("moderationFeedback"),
+      moderationListContainer: document.getElementById("moderationListContainer"),
+      pendingModBadge: document.getElementById("pendingModBadge"),
+      toggleHiddenLibraryBtn: document.getElementById("toggleHiddenLibraryBtn"),
+      closeHiddenLibraryBtn: document.getElementById("closeHiddenLibraryBtn"),
+      hiddenTorahLibrary: document.getElementById("hiddenTorahLibrary"),
+      libraryStatusBanner: document.getElementById("libraryStatusBanner"),
+      publishLocalBookPublicCheckbox: document.getElementById("publishLocalBookPublicCheckbox"),
+      localBookFileInput: document.getElementById("localBookFileInput"),
+      torahSearchInput: document.getElementById("torahSearchInput"),
+      webDeepSearchBtn: document.getElementById("webDeepSearchBtn"),
+      libraryCollectionsBar: document.getElementById("libraryCollectionsBar"),
+      toggleSplitPaneBtn: document.getElementById("toggleSplitPaneBtn"),
+      torahSplitContainer: document.getElementById("torahSplitContainer"),
+      torahPane2: document.getElementById("torahPane2"),
+      torahRefInput: document.getElementById("torahRefInput"),
+      torahChapterInput1: document.getElementById("torahChapterInput1"),
+      prevChapterBtn1: document.getElementById("prevChapterBtn1"),
+      nextChapterBtn1: document.getElementById("nextChapterBtn1"),
+      loadTorahRefBtn: document.getElementById("loadTorahRefBtn"),
+      loadPdfDirectBtn1: document.getElementById("loadPdfDirectBtn1"),
+      torahRefInput2: document.getElementById("torahRefInput2"),
+      torahChapterInput2: document.getElementById("torahChapterInput2"),
+      prevChapterBtn2: document.getElementById("prevChapterBtn2"),
+      nextChapterBtn2: document.getElementById("nextChapterBtn2"),
+      loadTorahRefBtn2: document.getElementById("loadTorahRefBtn2"),
+      loadPdfDirectBtn2: document.getElementById("loadPdfDirectBtn2"),
+      loadParashaHebcalBtn: document.getElementById("loadParashaHebcalBtn"),
+      torahBooksGrid: document.getElementById("torahBooksGrid"),
+      torahReaderBox: document.getElementById("torahReaderBox"),
+      torahReaderBox2: document.getElementById("torahReaderBox2"),
+      openUploadModalBtn: document.getElementById("openUploadModalBtn"),
+      closeUploadModalBtn: document.getElementById("closeUploadModalBtn"),
+      cancelUploadBtn: document.getElementById("cancelUploadBtn"),
+      uploadModal: document.getElementById("uploadModal"),
+      uploadVideoForm: document.getElementById("uploadVideoForm"),
+      uploadFeedback: document.getElementById("uploadFeedback"),
+      submitVideoBtn: document.getElementById("submitVideoBtn"),
+      isProEducationCheckbox: document.getElementById("isProEducationCheckbox"),
+      localVideoFileInput: document.getElementById("localVideoFileInput"),
+      localVideoFileInfo: document.getElementById("localVideoFileInfo"),
+      publishVideoPublicCheckbox: document.getElementById("publishVideoPublicCheckbox"),
+      localThumbnailFileInput: document.getElementById("localThumbnailFileInput"),
+      watchModal: document.getElementById("watchModal"),
+      closeWatchModalBtn: document.getElementById("closeWatchModalBtn"),
+      playerContainer: document.getElementById("playerContainer"),
+      watchVideoTitle: document.getElementById("watchVideoTitle"),
+      watchVideoSpeaker: document.getElementById("watchVideoSpeaker"),
+      watchVideoCategory: document.getElementById("watchVideoCategory"),
+      watchApprovalStatusBadge: document.getElementById("watchApprovalStatusBadge"),
+      watchVideoViews: document.getElementById("watchVideoViews"),
+      watchVideoDate: document.getElementById("watchVideoDate"),
+      watchVideoDescription: document.getElementById("watchVideoDescription"),
+      shareVideoBtn: document.getElementById("shareVideoBtn"),
+      toggleReportBoxBtn: document.getElementById("toggleReportBoxBtn"),
+      approveActiveVideoBtn: document.getElementById("approveActiveVideoBtn"),
+      reportVideoBox: document.getElementById("reportVideoBox"),
+      reportFeedback: document.getElementById("reportFeedback"),
+      reportVideoForm: document.getElementById("reportVideoForm"),
+      reportReasonSelect: document.getElementById("reportReasonSelect"),
+      reportDetailsInput: document.getElementById("reportDetailsInput"),
+      cancelReportBtn: document.getElementById("cancelReportBtn"),
+      submitReportBtn: document.getElementById("submitReportBtn"),
+      shareFeedback: document.getElementById("shareFeedback"),
+      commentsCount: document.getElementById("commentsCount"),
+      commentForm: document.getElementById("commentForm"),
+      commentAuthor: document.getElementById("commentAuthor"),
+      commentContent: document.getElementById("commentContent"),
+      submitCommentBtn: document.getElementById("submitCommentBtn"),
+      commentFeedback: document.getElementById("commentFeedback"),
+      commentsList: document.getElementById("commentsList")
+    };
+
+    function clearFeedback(element) {
+      if (!element) return;
+      element.textContent = "";
+      element.className = "feedback-msg";
+    }
+
+    function showFeedback(element, message, type) {
+      if (!element) return;
+      element.textContent = message;
+      element.className = `feedback-msg show ${type}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateFr(dateStr) {
+      if (!dateStr) return "";
+      const date = new Date(dateStr);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function formatSecondsDuration(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return "";
+      const total = Math.floor(seconds);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stripHtmlTags(htmlStr) {
+      if (!htmlStr) return "";
+      const temp = document.createElement("div");
+      temp.innerHTML = String(htmlStr);
+      return (temp.textContent || temp.innerText || "").trim();
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 5500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function getYoutubeEmbedUrl(url) {
+      if (!url) return null;
+      const watchMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (watchMatch && watchMatch[1]) return `https://www.youtube.com/embed/${watchMatch[1]}?rel=0`;
+      return null;
+    }
+
+    function isSafeMediaUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      const trimmed = url.trim();
+      if (trimmed.startsWith("blob:") || trimmed.startsWith("data:")) return true;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function isSafeExternalHttpUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function getFilteredVideos() {
+      const query = state.searchQuery.trim().toLowerCase();
+      return state.videos.filter((video) => {
+        if (video.is_approved === false) return false;
+        if (isProEducationVideo(video)) return false;
+        const matchesCategory = state.selectedCategory === "Toutes" || video.category === state.selectedCategory;
+        if (!matchesCategory) return false;
+        if (!query) return true;
+        const haystack = [video.title, video.speaker, video.category, video.description].filter(Boolean).join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
+    function getFilteredProEducationVideos() {
+      return state.allVideos.filter((video) => {
+        if (!isProEducationVideo(video)) return false;
+        if (video.is_approved === false) return false;
+        if (containsEntertainmentContent(video.title, video.description)) return false;
+        const cleanCat = String(video.category || "").replace(/^\[Pro\]\s*/i, "");
+        if (state.selectedProSubcategory !== "Toutes" && cleanCat !== state.selectedProSubcategory) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function renderProEducationVideos() {
+      if (!dom.proEducationVideosGrid) return;
+      const proList = getFilteredProEducationVideos();
+      if (proList.length === 0) {
+        dom.proEducationVideosGrid.innerHTML = `
+          <div class="status-box" style="grid-column: 1 / -1; padding: 28px 18px;">
+            <h2>Aucun cours professionnel dans cette sous-catégorie</h2>
+            <p>Ajoutez une formation professionnelle (sans divertissement) via le bouton <strong>+ Ajouter un cours Pro</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+      dom.proEducationVideosGrid.innerHTML = proList.map((v) => buildVideoCardHtml(v, false)).join("");
+      attachVideoCardEvents(dom.proEducationVideosGrid);
+    }
+
+    function toggleHiddenProEducationSection(forceOpen = null) {
+      if (!dom.hiddenProEducationSection) return;
+      const shouldOpen = typeof forceOpen === "boolean"
+        ? forceOpen
+        : !dom.hiddenProEducationSection.classList.contains("open");
+      dom.hiddenProEducationSection.classList.toggle("open", shouldOpen);
+      if (shouldOpen) renderProEducationVideos();
+    }
+
+    function updateCharts() {
+      if (!window.Chart) return;
+      const publicApprovedVideos = state.videos.filter((v) => v.is_approved !== false && !isProEducationVideo(v));
+      const categories = ["Paracha & Guémara", "Moussar & Éthique", "Chabbat & Fêtes", "Histoire & Patrimoine", "Famille & Éducation"];
+      const videoCounts = categories.map((cat) => publicApprovedVideos.filter((v) => v.category === cat).length);
+      const viewCounts = categories.map((cat) => publicApprovedVideos.filter((v) => v.category === cat).reduce((acc, v) => acc + Number(v.views || 0), 0));
+      const palette = ["rgba(29, 78, 216, 0.78)", "rgba(180, 138, 60, 0.82)", "rgba(16, 185, 129, 0.78)", "rgba(99, 102, 241, 0.78)", "rgba(14, 165, 233, 0.78)"];
+      const isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const tickColor = isDark ? "#cbd5e1" : "#374151";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(15, 23, 42, 0.08)";
+      const catCtx = document.getElementById("categoryChartCanvas");
+      const viewsCtx = document.getElementById("viewsChartCanvas");
+      if (!catCtx || !viewsCtx) return;
+      if (state.categoryChart) state.categoryChart.destroy();
+      if (state.viewsChart) state.viewsChart.destroy();
+      state.categoryChart = new Chart(catCtx, {
+        type: "doughnut",
+        data: { labels: categories, datasets: [{ data: videoCounts, backgroundColor: palette, borderWidth: 1 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { color: tickColor, boxWidth: 12, font: { size: 11 } } } } }
+      });
+      state.viewsChart = new Chart(viewsCtx, {
+        type: "bar",
+        data: { labels: categories, datasets: [{ label: "Vues", data: viewCounts, backgroundColor: palette, borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor, font: { size: 10 }, maxRotation: 25 }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: tickColor, precision: 0 }, grid: { color: gridColor } } } }
+      });
+    }
+
+    function buildVideoCardHtml(video, showModBadges = false) {
+      const safeThumb = isSafeMediaUrl(video.thumbnail_url) ? video.thumbnail_url.trim() : DEFAULT_THUMBNAIL;
+      const cleanDesc = String(video.description || "").replace("[PRO_EDUCATION]", "").trim();
+      const repCount = Number(video.reports_count || 0);
+      return `
+        <article class="video-card" data-video-id="${escapeHtml(video.id)}">
+          <div class="thumbnail-wrapper">
+            <img src="${escapeHtml(safeThumb)}" alt="${escapeHtml(video.title)}" loading="lazy" />
+            <span class="duration-badge">${escapeHtml(video.duration || "12:00")}</span>
+          </div>
+          <div class="video-card-body">
+            <div>
+              <span class="video-category-tag">${escapeHtml(video.category)}</span>
+              ${video.is_local ? `<span class="local-badge">Navigateur</span>` : ""}
+              ${showModBadges && video.is_approved === false ? `<span class="pending-badge">En attente</span>` : ""}
+              ${repCount > 0 ? `<span class="report-badge">🚩 ${repCount}</span>` : ""}
+            </div>
+            <h3 class="video-title">${escapeHtml(video.title)}</h3>
+            <p class="video-speaker"><span class="speaker-link" data-speaker="${escapeHtml(video.speaker)}">${escapeHtml(video.speaker)}</span></p>
+            ${cleanDesc ? `<p style="font-size:0.78rem;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(cleanDesc)}</p>` : ""}
+            <div class="video-meta">
+              <span class="card-views-label">${Number(video.views || 0)} vues</span>
+              <span>${escapeHtml(formatDateFr(video.created_at))}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function attachVideoCardEvents(containerEl) {
+      if (!containerEl) return;
+      containerEl.querySelectorAll(".thumbnail-wrapper img").forEach((img) => {
+        img.addEventListener("error", () => { if (img.src !== DEFAULT_THUMBNAIL) img.src = DEFAULT_THUMBNAIL; });
+      });
+      containerEl.querySelectorAll(".video-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          const speakerEl = e.target.closest(".speaker-link");
+          if (speakerEl) {
+            e.stopPropagation();
+            const speakerName = speakerEl.getAttribute("data-speaker") || "";
+            state.searchQuery = speakerName;
+            dom.searchInput.value = speakerName;
+            renderVideos();
+            return;
+          }
+          const videoId = card.getAttribute("data-video-id");
+          if (videoId) openWatchModal(videoId);
+        });
+      });
+    }
+
+    function renderVideos() {
+      const filtered = getFilteredVideos();
+      dom.videoCountBadge.textContent = filtered.length === 1 ? "1 vidéo" : `${filtered.length} vidéos`;
+      if (filtered.length === 0) {
+        dom.videosContainer.innerHTML = `
+          <div class="status-box" style="grid-column: 1 / -1;">
+            <h2>Aucune vidéo trouvée</h2>
+            <p>Essayez un autre mot-clé, changez de catégorie ou publiez une vidéo locale ou publique.</p>
+            <div style="margin-top: 14px;"><button type="button" id="emptyResetFiltersBtn" class="btn btn-secondary">Réinitialiser les filtres</button></div>
+          </div>
+        `;
+        const resetBtn = document.getElementById("emptyResetFiltersBtn");
+        if (resetBtn) resetBtn.addEventListener("click", () => dom.resetHomeBtn.click());
+        return;
+      }
+      dom.videosContainer.innerHTML = filtered.map((video) => buildVideoCardHtml(video, false)).join("");
+      attachVideoCardEvents(dom.videosContainer);
+    }
+
+    const ADMIN_HASH_STORAGE_KEY = "koltv_admin_pass_hash";
+    const ADMIN_SESSION_STORAGE_KEY = "koltv_admin_unlocked";
+
+    async function computeSha256Hex(plainText) {
+      const normalized = String(plainText || "").trim();
+      const encoder = new TextEncoder();
+      const digestBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(normalized));
+      return Array.from(new Uint8Array(digestBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function refreshAdminInitializationStatus() {
+      const localHash = localStorage.getItem(ADMIN_HASH_STORAGE_KEY);
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.rpc("is_admin_initialized");
+          if (!error && typeof data === "boolean") {
+            state.adminInitialized = data || Boolean(localHash);
+            syncAdminGateUI();
+            return state.adminInitialized;
+          }
+        } catch {}
+      }
+      state.adminInitialized = Boolean(localHash);
+      syncAdminGateUI();
+      return state.adminInitialized;
+    }
+
+    async function authenticateOrInitializeAdmin(candidatePassword) {
+      const cleanPwd = String(candidatePassword || "").trim();
+      if (cleanPwd.length < 4) return { ok: false, message: "Le mot de passe doit contenir au moins 4 caractères." };
+
+      if (!state.adminInitialized) {
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient.rpc("initialize_admin_passcode", { initial_passcode: cleanPwd });
+            if (error) {
+              return { ok: false, message: `Erreur d'initialisation Supabase : ${error.message}` };
+            }
+            if (data === false) {
+              state.adminInitialized = true;
+              syncAdminGateUI();
+              return { ok: false, message: "Un mot de passe administrateur existe déjà côté Supabase. Saisissez-le pour vous connecter." };
+            }
+          } catch (err) {
+            return { ok: false, message: `Erreur réseau : ${err.message || err}` };
+          }
+        }
+        const hash = await computeSha256Hex(cleanPwd);
+        localStorage.setItem(ADMIN_HASH_STORAGE_KEY, hash);
+        state.adminInitialized = true;
+        syncAdminGateUI();
+        return { ok: true, message: "Mot de passe administrateur initialisé." };
+      }
+
+      const candidateHash = await computeSha256Hex(cleanPwd);
+      const localStoredHash = localStorage.getItem(ADMIN_HASH_STORAGE_KEY);
+      const localMatches = Boolean(localStoredHash) && candidateHash === localStoredHash;
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.rpc("verify_admin_passcode", { admin_passcode: cleanPwd });
+          if (error) {
+            return { ok: false, message: `Erreur de vérification Supabase : ${error.message}` };
+          }
+          if (data === true) {
+            if (!localStoredHash) localStorage.setItem(ADMIN_HASH_STORAGE_KEY, candidateHash);
+            return { ok: true, message: "Accès administrateur vérifié." };
+          }
+          if (data === false && !localMatches) {
+            return { ok: false, message: "Mot de passe administrateur incorrect." };
+          }
+        } catch (err) {
+          if (!localMatches) {
+            return { ok: false, message: `Erreur réseau : ${err.message || err}` };
+          }
+        }
+      }
+
+      if (localMatches) {
+        return { ok: true, message: "Accès administrateur vérifié." };
+      }
+      return { ok: false, message: "Mot de passe administrateur incorrect." };
+    }
+
+    function isAdminAuthenticated() {
+      return sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY) === "true" && Boolean(state.sessionAdminPasscode);
+    }
+
+    function syncAdminGateUI() {
+      const unlocked = isAdminAuthenticated();
+      if (dom.adminLoginGate) dom.adminLoginGate.style.display = unlocked ? "none" : "block";
+      if (dom.adminAuthenticatedContent) dom.adminAuthenticatedContent.style.display = unlocked ? "block" : "none";
+      if (dom.changeAdminPwdBtn) dom.changeAdminPwdBtn.style.display = unlocked ? "inline-flex" : "none";
+      if (dom.lockAdminSessionBtn) dom.lockAdminSessionBtn.style.display = unlocked ? "inline-flex" : "none";
+      if (!unlocked && dom.adminChangePwdBox) dom.adminChangePwdBox.style.display = "none";
+
+      if (!unlocked && dom.adminGateTitle && dom.adminGateDesc && dom.unlockAdminBtn) {
+        if (!state.adminInitialized) {
+          dom.adminGateTitle.textContent = "🆕 Initialisation du Mot de Passe Administrateur";
+          dom.adminGateDesc.textContent = "Aucun mot de passe n'est encore défini. Choisissez votre mot de passe administrateur (4 caractères minimum) pour activer la modération.";
+          dom.unlockAdminBtn.textContent = "Créer & Déverrouiller";
+        } else {
+          dom.adminGateTitle.textContent = "🔐 Accès Administrateur Verrouillé";
+          dom.adminGateDesc.textContent = "Saisissez votre mot de passe administrateur pour accéder à la file de modération et aux signalements.";
+          dom.unlockAdminBtn.textContent = "Déverrouiller";
+        }
+      }
+    }
+
+    function updatePendingModerationBadge() {
+      if (!dom.pendingModBadge) return;
+      if (!isAdminAuthenticated()) {
+        dom.pendingModBadge.textContent = "";
+        return;
+      }
+      const pendingCount = state.allVideos.filter((v) => v.is_approved === false).length;
+      const reportedCount = state.allVideos.filter((v) => Number(v.reports_count || 0) > 0).length;
+      const totalAlert = pendingCount + reportedCount;
+      dom.pendingModBadge.textContent = totalAlert > 0 ? `(${totalAlert})` : "";
+    }
+
+    async function fetchRemoteModerationQueue() {
+      if (!supabaseClient || !isAdminAuthenticated()) return [];
+      try {
+        const { data, error } = await supabaseClient.rpc("get_moderation_videos", { admin_passcode: state.sessionAdminPasscode });
+        if (!error && Array.isArray(data)) {
+          return data;
+        }
+      } catch (err) {
+        console.warn("File de modération distante indisponible :", err);
+      }
+      return [];
+    }
+
+    async function setVideoApprovalState(videoId, approveState) {
+      clearFeedback(dom.moderationFeedback);
+      if (!isAdminAuthenticated()) {
+        showFeedback(dom.moderationFeedback, "Authentification administrateur requise.", "error");
+        return;
+      }
+      const target = state.allVideos.find((v) => String(v.id) === String(videoId));
+      if (!target) {
+        showFeedback(dom.moderationFeedback, "Vidéo introuvable.", "error");
+        return;
+      }
+      if (target.is_local) {
+        target.is_approved = approveState;
+        await saveRecordToIDB("videos", { ...target, is_approved: approveState });
+        showFeedback(dom.moderationFeedback, approveState ? `Vidéo « ${target.title} » approuvée.` : `Vidéo « ${target.title} » masquée.`, "success");
+        renderVideos(); renderProEducationVideos(); renderModerationPanel(); updatePendingModerationBadge(); updateCharts();
+        return;
+      }
+      if (!supabaseClient) {
+        showFeedback(dom.moderationFeedback, "Connexion Supabase non initialisée.", "error");
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.rpc("moderate_video", {
+          target_video_id: target.id,
+          approve_state: approveState,
+          admin_passcode: state.sessionAdminPasscode
+        });
+        if (error) throw error;
+        target.is_approved = approveState;
+        showFeedback(dom.moderationFeedback, approveState ? `Vidéo « ${target.title} » approuvée.` : `Vidéo « ${target.title} » masquée.`, "success");
+        await loadVideos();
+        renderModerationPanel();
+        updatePendingModerationBadge();
+      } catch (err) {
+        console.error("Erreur modération :", err);
+        const detail = err && err.message ? ` (${err.message})` : "";
+        showFeedback(
+          dom.moderationFeedback,
+          `Impossible de modifier le statut${detail}. Vérifiez le mot de passe et le script SQL Supabase.`,
+          "error"
+        );
+      }
+    }
+
+    function renderModerationPanel() {
+      if (!dom.moderationListContainer || !isAdminAuthenticated()) return;
+      const sortedForMod = [...state.allVideos].sort((a, b) => ((b.is_approved === false ? 100 : 0) + Number(b.reports_count || 0) * 10) - ((a.is_approved === false ? 100 : 0) + Number(a.reports_count || 0) * 10));
+      if (sortedForMod.length === 0) {
+        dom.moderationListContainer.innerHTML = `<p style="color:var(--text-muted);font-size:0.86rem;">Aucune vidéo enregistrée pour le moment.</p>`;
+        return;
+      }
+      dom.moderationListContainer.innerHTML = sortedForMod.map((v) => {
+        const isApproved = v.is_approved !== false;
+        const reportsNum = Number(v.reports_count || 0);
+        return `
+          <div class="moderation-item">
+            <div style="flex:1;min-width:220px;">
+              <div style="font-weight:700;font-size:0.9rem;">
+                ${escapeHtml(v.title)}
+                ${isApproved ? `<span class="public-badge">Approuvée</span>` : `<span class="pending-badge">En attente d'approbation</span>`}
+                ${isProEducationVideo(v) ? `<span class="api-badge" style="margin-left:4px;">🎓 Éducation Pro</span>` : ""}
+                ${reportsNum > 0 ? `<span class="report-badge">🚩 ${reportsNum} signalement(s)</span>` : ""}
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(v.speaker)} &bull; ${escapeHtml(v.category)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary mod-watch-btn" data-id="${escapeHtml(v.id)}" style="padding:6px 10px;font-size:0.78rem;">Voir</button>
+              ${!isApproved ? `<button type="button" class="btn btn-success mod-approve-btn" data-id="${escapeHtml(v.id)}" style="padding:6px 10px;font-size:0.78rem;">✅ Approuver</button>` : `<button type="button" class="btn btn-danger mod-hide-btn" data-id="${escapeHtml(v.id)}" style="padding:6px 10px;font-size:0.78rem;">Masquer</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+      dom.moderationListContainer.querySelectorAll(".mod-watch-btn").forEach((btn) => btn.addEventListener("click", () => openWatchModal(btn.getAttribute("data-id"))));
+      dom.moderationListContainer.querySelectorAll(".mod-approve-btn").forEach((btn) => btn.addEventListener("click", () => setVideoApprovalState(btn.getAttribute("data-id"), true)));
+      dom.moderationListContainer.querySelectorAll(".mod-hide-btn").forEach((btn) => btn.addEventListener("click", () => setVideoApprovalState(btn.getAttribute("data-id"), false)));
+    }
+
+    async function toggleModerationDrawer(forceOpen = null) {
+      if (!dom.moderationDrawer) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !dom.moderationDrawer.classList.contains("open");
+      dom.moderationDrawer.classList.toggle("open", shouldOpen);
+      if (shouldOpen) {
+        clearFeedback(dom.adminLoginFeedback);
+        await refreshAdminInitializationStatus();
+        syncAdminGateUI();
+        if (isAdminAuthenticated()) {
+          await loadVideos();
+          renderModerationPanel();
+        } else if (dom.adminPasswordInput) {
+          dom.adminPasswordInput.focus();
+        }
+      }
+    }
+
+    async function handleAdminLoginSubmit(event) {
+      event.preventDefault();
+      clearFeedback(dom.adminLoginFeedback);
+      const pwd = (dom.adminPasswordInput.value || "").trim();
+      if (dom.unlockAdminBtn) dom.unlockAdminBtn.disabled = true;
+      try {
+        const result = await authenticateOrInitializeAdmin(pwd);
+        if (result.ok) {
+          state.sessionAdminPasscode = pwd;
+          sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, "true");
+          dom.adminPasswordInput.value = "";
+          syncAdminGateUI();
+          await loadVideos();
+          renderModerationPanel();
+          updatePendingModerationBadge();
+          showFeedback(dom.moderationFeedback, result.message || "Espace administrateur déverrouillé.", "success");
+        } else {
+          showFeedback(dom.adminLoginFeedback, result.message || "Mot de passe administrateur incorrect.", "error");
+        }
+      } finally {
+        if (dom.unlockAdminBtn) dom.unlockAdminBtn.disabled = false;
+      }
+    }
+
+    async function handleLockAdminSession() {
+      state.sessionAdminPasscode = "";
+      sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+      syncAdminGateUI();
+      updatePendingModerationBadge();
+      if (dom.approveActiveVideoBtn) dom.approveActiveVideoBtn.style.display = "none";
+      await loadVideos();
+    }
+
+    async function handleChangeAdminPasswordSubmit(event) {
+      event.preventDefault();
+      const nextPwd = (dom.newAdminPasswordInput.value || "").trim();
+      if (nextPwd.length < 4) { showFeedback(dom.moderationFeedback, "4 caractères minimum.", "error"); return; }
+      if (supabaseClient && state.sessionAdminPasscode) {
+        try {
+          const { data, error } = await supabaseClient.rpc("set_admin_passcode", {
+            current_passcode: state.sessionAdminPasscode,
+            new_passcode: nextPwd
+          });
+          if (error) {
+            showFeedback(dom.moderationFeedback, `Échec de mise à jour côté Supabase : ${error.message}`, "error");
+            return;
+          }
+          if (data === false) {
+            showFeedback(dom.moderationFeedback, "Échec de mise à jour côté Supabase (vérifiez le mot de passe actuel).", "error");
+            return;
+          }
+        } catch (err) {
+          showFeedback(dom.moderationFeedback, `Erreur réseau lors de la mise à jour : ${err.message || err}`, "error");
+          return;
+        }
+      }
+      const nextHash = await computeSha256Hex(nextPwd);
+      localStorage.setItem(ADMIN_HASH_STORAGE_KEY, nextHash);
+      state.sessionAdminPasscode = nextPwd;
+      state.adminInitialized = true;
+      dom.newAdminPasswordInput.value = "";
+      if (dom.adminChangePwdBox) dom.adminChangePwdBox.style.display = "none";
+      showFeedback(dom.moderationFeedback, "Mot de passe administrateur mis à jour.", "success");
+    }
+
+    async function handleReportVideoSubmit(event) {
+      event.preventDefault();
+      clearFeedback(dom.reportFeedback);
+      if (!state.activeVideo) return;
+      const reason = dom.reportReasonSelect.value;
+      const details = dom.reportDetailsInput.value.trim();
+      dom.submitReportBtn.disabled = true;
+      try {
+        if (state.activeVideo.is_local) {
+          state.activeVideo.reports_count = Number(state.activeVideo.reports_count || 0) + 1;
+          await saveRecordToIDB("videos", { ...state.activeVideo });
+        } else if (supabaseClient) {
+          const { error } = await supabaseClient.rpc("report_video", {
+            target_video_id: state.activeVideo.id,
+            report_reason: reason,
+            report_details: details
+          });
+          if (error) throw error;
+          state.activeVideo.reports_count = Number(state.activeVideo.reports_count || 0) + 1;
+        }
+        dom.reportVideoForm.reset();
+        updatePendingModerationBadge();
+        renderVideos(); renderProEducationVideos(); renderModerationPanel();
+        showFeedback(dom.reportFeedback, "Signalement envoyé aux modérateurs.", "success");
+      } catch (err) {
+        showFeedback(dom.reportFeedback, `Erreur lors du signalement : ${err.message || err}`, "error");
+      } finally {
+        dom.submitReportBtn.disabled = false;
+      }
+    }
+
+    function syncVideoViewsInPlace(videoId, newViews) {
+      document.querySelectorAll(`.video-card[data-video-id="${CSS.escape(String(videoId))}"]`).forEach((card) => {
+        const label = card.querySelector(".card-views-label");
+        if (label) label.textContent = `${Number(newViews || 0)} vues`;
+      });
+      updateCharts();
+    }
+
+    async function handleShareVideo() {
+      if (!state.activeVideo) return;
+      clearFeedback(dom.shareFeedback);
+      if (state.activeVideo.is_local) {
+        showFeedback(dom.shareFeedback, "Vidéo enregistrée localement dans votre navigateur (IndexedDB).", "success");
+        return;
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}?video=${encodeURIComponent(state.activeVideo.id)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showFeedback(dom.shareFeedback, "Lien public de la vidéo copié.", "success");
+      } catch {
+        showFeedback(dom.shareFeedback, `Lien public : ${shareUrl}`, "success");
+      }
+    }
+
+    async function hydrateSavedOfflineVideos() {
+      const savedRecords = await getAllRecordsFromIDB("videos");
+      state.localVideos = savedRecords.map((rec) => ({
+        ...rec,
+        video_url: rec.videoBlob ? trackObjectUrl(rec.videoBlob) : rec.video_url,
+        thumbnail_url: rec.thumbBlob ? trackObjectUrl(rec.thumbBlob) : (rec.thumbnail_url || DEFAULT_THUMBNAIL),
+        is_local: true
+      }));
+    }
+
+    async function loadVideos() {
+      await hydrateSavedOfflineVideos();
+      if (!supabaseClient) {
+        state.allVideos = [...state.localVideos]; state.videos = [...state.allVideos];
+        renderVideos(); renderProEducationVideos(); updatePendingModerationBadge(); updateCharts();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.from("videos").select("*").order("created_at", { ascending: false });
+        if (error) throw error;
+        let remoteVideos = data || [];
+        if (isAdminAuthenticated()) {
+          const modQueue = await fetchRemoteModerationQueue();
+          if (modQueue.length > 0) {
+            const byId = new Map(remoteVideos.map((v) => [String(v.id), v]));
+            for (const mv of modQueue) byId.set(String(mv.id), mv);
+            remoteVideos = Array.from(byId.values());
+          }
+        }
+        state.allVideos = [...state.localVideos, ...remoteVideos];
+        state.videos = [...state.allVideos];
+        renderVideos(); renderProEducationVideos(); updatePendingModerationBadge(); updateCharts();
+        const targetVideoId = new URLSearchParams(window.location.search).get("video");
+        if (targetVideoId && !state.activeVideo) {
+          const found = state.allVideos.find((v) => String(v.id) === String(targetVideoId));
+          if (found) openWatchModal(found.id);
+        }
+      } catch (err) {
+        console.error("Erreur chargement vidéos :", err);
+        state.allVideos = [...state.localVideos]; state.videos = [...state.allVideos];
+        renderVideos(); renderProEducationVideos(); updatePendingModerationBadge(); updateCharts();
+      }
+    }
+
+    async function openWatchModal(videoId) {
+      const video = state.allVideos.find((v) => String(v.id) === String(videoId));
+      if (!video) return;
+      state.activeVideo = video;
+      clearFeedback(dom.commentFeedback); clearFeedback(dom.shareFeedback); clearFeedback(dom.reportFeedback);
+      dom.commentForm.reset(); dom.reportVideoForm.reset();
+      if (dom.reportVideoBox) dom.reportVideoBox.classList.remove("open");
+      dom.watchVideoTitle.textContent = video.title;
+      dom.watchVideoSpeaker.textContent = video.speaker;
+      dom.watchVideoCategory.textContent = video.category;
+      dom.watchVideoViews.textContent = `${Number(video.views || 0)} vues`;
+      dom.watchVideoDate.textContent = formatDateFr(video.created_at);
+      if (dom.watchApprovalStatusBadge) {
+        if (video.is_approved === false) {
+          dom.watchApprovalStatusBadge.innerHTML = `<span class="pending-badge">En attente d'approbation</span>`;
+          if (dom.approveActiveVideoBtn) dom.approveActiveVideoBtn.style.display = isAdminAuthenticated() ? "inline-flex" : "none";
+        } else {
+          dom.watchApprovalStatusBadge.innerHTML = `<span class="public-badge">Approuvée</span>`;
+          if (dom.approveActiveVideoBtn) dom.approveActiveVideoBtn.style.display = "none";
+        }
+      }
+      dom.watchVideoDescription.textContent = String(video.description || "").replace("[PRO_EDUCATION]", "").trim() || "Aucune description fournie pour cette vidéo.";
+      const ytEmbed = getYoutubeEmbedUrl(video.video_url);
+      if (ytEmbed) dom.playerContainer.innerHTML = `<iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      else if (isSafeMediaUrl(video.video_url)) dom.playerContainer.innerHTML = `<video src="${escapeHtml(video.video_url)}" controls autoplay playsinline></video>`;
+      else dom.playerContainer.innerHTML = `<div style="color:#fff;padding:24px;text-align:center;">Lien vidéo non pris en charge.</div>`;
+      dom.watchModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      if (video.is_local) {
+        video.views = Number(video.views || 0) + 1;
+        dom.watchVideoViews.textContent = `${video.views} vues`;
+        syncVideoViewsInPlace(video.id, video.views);
+        state.comments = video.local_comments || [];
+        renderComments();
+        await saveRecordToIDB("videos", { ...video });
+        return;
+      }
+      if (supabaseClient && video.is_approved !== false) {
+        try {
+          const { error } = await supabaseClient.rpc("increment_video_views", { target_video_id: video.id });
+          if (!error) {
+            video.views = Number(video.views || 0) + 1;
+            dom.watchVideoViews.textContent = `${video.views} vues`;
+            syncVideoViewsInPlace(video.id, video.views);
+          }
+        } catch (err) {
+          console.warn("Compteur de vues non incrémenté :", err);
+        }
+      }
+      await loadComments(video.id);
+    }
+
+    function closeWatchModal() {
+      dom.watchModal.classList.remove("open");
+      dom.playerContainer.innerHTML = "";
+      state.activeVideo = null;
+      document.body.style.overflow = "";
+      if (window.location.search.includes("video=")) window.history.replaceState({}, "", window.location.pathname);
+    }
+
+    async function loadComments(videoId) {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from("comments").select("*").eq("video_id", videoId).order("created_at", { ascending: false });
+        if (error) throw error;
+        state.comments = data || [];
+        renderComments();
+      } catch (err) {
+        dom.commentsList.innerHTML = `<p style="color: var(--error-text); font-size: 0.88rem;">Impossible de charger les commentaires : ${escapeHtml(err.message || err)}</p>`;
+      }
+    }
+
+    function renderComments() {
+      dom.commentsCount.textContent = String(state.comments.length);
+      if (state.comments.length === 0) {
+        dom.commentsList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.88rem;">Aucun commentaire pour le moment.</p>`;
+        return;
+      }
+      dom.commentsList.innerHTML = state.comments.map((c) => `
+        <div class="comment-item">
+          <div class="comment-header"><span class="comment-author">${escapeHtml(c.author_name)}</span><span class="comment-date">${formatDateFr(c.created_at)}</span></div>
+          <p class="comment-text">${escapeHtml(c.content)}</p>
+        </div>
+      `).join("");
+    }
+
+    async function handleCommentSubmit(event) {
+      event.preventDefault();
+      clearFeedback(dom.commentFeedback);
+      if (!state.activeVideo) return;
+      const authorName = dom.commentAuthor.value.trim();
+      const content = dom.commentContent.value.trim();
+      if (authorName.length < 2 || content.length < 2) {
+        showFeedback(dom.commentFeedback, "Prénom/pseudo et message requis (2 caractères min).", "error");
+        return;
+      }
+      if (state.activeVideo.is_local) {
+        state.activeVideo.local_comments = state.activeVideo.local_comments || [];
+        state.activeVideo.local_comments.unshift({ author_name: authorName, content, created_at: new Date().toISOString() });
+        state.comments = state.activeVideo.local_comments;
+        dom.commentForm.reset(); renderComments();
+        await saveRecordToIDB("videos", { ...state.activeVideo });
+        showFeedback(dom.commentFeedback, "Commentaire sauvegardé.", "success");
+        return;
+      }
+      if (!supabaseClient) {
+        showFeedback(dom.commentFeedback, "Connexion Supabase indisponible.", "error");
+        return;
+      }
+      dom.submitCommentBtn.disabled = true;
+      try {
+        const { error } = await supabaseClient.from("comments").insert([{ video_id: state.activeVideo.id, author_name: authorName, content }]);
+        if (error) throw error;
+        dom.commentForm.reset();
+        showFeedback(dom.commentFeedback, "Commentaire publié.", "success");
+        await loadComments(state.activeVideo.id);
+      } catch (err) {
+        showFeedback(dom.commentFeedback, `Erreur publication commentaire : ${err.message || err}`, "error");
+      } finally { dom.submitCommentBtn.disabled = false; }
+    }
+
+    function openUploadModal(preselectProEducation = false) {
+      clearFeedback(dom.uploadFeedback);
+      dom.uploadVideoForm.reset();
+      if (dom.localVideoFileInput) dom.localVideoFileInput.value = "";
+      if (dom.localThumbnailFileInput) dom.localThumbnailFileInput.value = "";
+      if (dom.publishVideoPublicCheckbox) dom.publishVideoPublicCheckbox.checked = false;
+      if (dom.isProEducationCheckbox) dom.isProEducationCheckbox.checked = Boolean(preselectProEducation);
+      const catSelect = document.getElementById("videoCategory");
+      if (catSelect && preselectProEducation) catSelect.value = "Informatique & Digital";
+      dom.uploadModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeUploadModal() {
+      dom.uploadModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function generateVideoFrameThumbnail(videoObjectUrl) {
+      return new Promise((resolve) => {
+        const tempVid = document.createElement("video");
+        tempVid.preload = "metadata"; tempVid.muted = true; tempVid.playsInline = true; tempVid.src = videoObjectUrl;
+        const cleanup = () => { tempVid.removeAttribute("src"); tempVid.load(); };
+        tempVid.addEventListener("loadeddata", () => { try { tempVid.currentTime = Math.min(1, (tempVid.duration || 2) / 3); } catch { cleanup(); resolve({ thumb: "", duration: "" }); } });
+        tempVid.addEventListener("seeked", () => {
+          try {
+            const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 360;
+            canvas.getContext("2d").drawImage(tempVid, 0, 0, canvas.width, canvas.height);
+            const dur = formatSecondsDuration(tempVid.duration);
+            const thumb = canvas.toDataURL("image/jpeg", 0.78);
+            cleanup(); resolve({ thumb, duration: dur });
+          } catch { cleanup(); resolve({ thumb: "", duration: "" }); }
+        });
+        tempVid.addEventListener("error", () => { cleanup(); resolve({ thumb: "", duration: "" }); });
+      });
+    }
+
+    async function handleUploadSubmit(event) {
+      event.preventDefault();
+      clearFeedback(dom.uploadFeedback);
+      const title = document.getElementById("videoTitle").value.trim();
+      const speaker = document.getElementById("videoSpeaker").value.trim();
+      const category = document.getElementById("videoCategory").value;
+      const isProEdu = (dom.isProEducationCheckbox && dom.isProEducationCheckbox.checked) || PRO_EDU_CATEGORIES.includes(category);
+      const localVideoFile = dom.localVideoFileInput && dom.localVideoFileInput.files ? dom.localVideoFileInput.files[0] : null;
+      const localThumbFile = dom.localThumbnailFileInput && dom.localThumbnailFileInput.files ? dom.localThumbnailFileInput.files[0] : null;
+      const wantPublicPublish = dom.publishVideoPublicCheckbox ? dom.publishVideoPublicCheckbox.checked : false;
+      const videoUrl = document.getElementById("videoUrl").value.trim();
+      const thumbnailUrl = document.getElementById("videoThumbnail").value.trim();
+      let duration = (document.getElementById("videoDuration").value || "").trim();
+      const rawDescription = document.getElementById("videoDescription").value.trim();
+      const storedDescription = isProEdu && !rawDescription.includes("[PRO_EDUCATION]") ? `${rawDescription}\n[PRO_EDUCATION]`.trim() : rawDescription;
+
+      if (title.length < 3 || speaker.length < 2) { showFeedback(dom.uploadFeedback, "Titre et intervenant requis.", "error"); return; }
+      if (isProEdu && containsEntertainmentContent(title, rawDescription)) { showFeedback(dom.uploadFeedback, "Divertissement interdit dans Éducation Pro.", "error"); return; }
+      if (!localVideoFile && !isSafeExternalHttpUrl(videoUrl)) { showFeedback(dom.uploadFeedback, "Fichier vidéo local ou lien HTTP/HTTPS valide requis.", "error"); return; }
+      if (thumbnailUrl && !isSafeExternalHttpUrl(thumbnailUrl)) { showFeedback(dom.uploadFeedback, "Lien de miniature HTTP/HTTPS invalide.", "error"); return; }
+
+      dom.submitVideoBtn.disabled = true;
+      try {
+        if (localVideoFile) {
+          const blobVideoUrl = trackObjectUrl(localVideoFile);
+          let resolvedThumb = thumbnailUrl || DEFAULT_THUMBNAIL;
+          let uploadedThumbUrl = thumbnailUrl || DEFAULT_THUMBNAIL;
+
+          if (localThumbFile) {
+            resolvedThumb = trackObjectUrl(localThumbFile);
+            if (wantPublicPublish && supabaseClient) {
+              try {
+                const pubThumb = await uploadFileToSupabasePublic("thumbnails", localThumbFile);
+                if (pubThumb) uploadedThumbUrl = pubThumb;
+              } catch (thumbErr) {
+                console.warn("Miniature non publiée sur Storage :", thumbErr);
+              }
+            }
+          } else if (!thumbnailUrl) {
+            const ex = await generateVideoFrameThumbnail(blobVideoUrl);
+            if (ex.thumb) resolvedThumb = ex.thumb;
+            if (!duration && ex.duration) duration = ex.duration;
+          }
+
+          if (wantPublicPublish && supabaseClient) {
+            try {
+              const publicVideoUrl = await uploadFileToSupabasePublic("videos", localVideoFile);
+              if (publicVideoUrl) {
+                const { error } = await supabaseClient.from("videos").insert([{
+                  title,
+                  speaker,
+                  category,
+                  video_url: publicVideoUrl,
+                  thumbnail_url: isSafeExternalHttpUrl(uploadedThumbUrl) ? uploadedThumbUrl : DEFAULT_THUMBNAIL,
+                  duration: duration || "Vidéo",
+                  description: storedDescription,
+                  views: 0,
+                  is_approved: false,
+                  is_pro_education: isProEdu
+                }]);
+                if (error) throw error;
+                await loadVideos();
+                showFeedback(dom.uploadFeedback, "Vidéo soumise : elle apparaîtra publiquement après approbation par un administrateur.", "success");
+                setTimeout(closeUploadModal, 900);
+                return;
+              }
+            } catch (pubErr) {
+              showFeedback(dom.uploadFeedback, `Publication publique impossible (${pubErr.message || pubErr}). Sauvegarde locale effectuée.`, "error");
+            }
+          }
+
+          const idbRecord = {
+            id: `local-video-${Date.now()}`,
+            created_at: new Date().toISOString(),
+            title,
+            speaker,
+            category,
+            duration: duration || "Vidéo locale",
+            description: storedDescription,
+            views: 0,
+            is_approved: true,
+            is_pro_education: isProEdu,
+            reports_count: 0,
+            local_comments: [],
+            videoBlob: localVideoFile,
+            thumbBlob: localThumbFile || null
+          };
+          await saveRecordToIDB("videos", idbRecord);
+          const displayVideo = { ...idbRecord, video_url: blobVideoUrl, thumbnail_url: resolvedThumb, is_local: true };
+          state.localVideos.unshift(displayVideo); state.allVideos.unshift(displayVideo); state.videos = [...state.allVideos];
+          renderVideos(); renderProEducationVideos(); updatePendingModerationBadge(); updateCharts();
+          setTimeout(closeUploadModal, 700);
+          return;
+        }
+
+        if (!supabaseClient) { showFeedback(dom.uploadFeedback, "Supabase non configuré.", "error"); return; }
+        const { error } = await supabaseClient.from("videos").insert([{
+          title,
+          speaker,
+          category,
+          video_url: videoUrl,
+          thumbnail_url: thumbnailUrl || DEFAULT_THUMBNAIL,
+          duration,
+          description: storedDescription,
+          views: 0,
+          is_approved: false,
+          is_pro_education: isProEdu
+        }]);
+        if (error) throw error;
+        await loadVideos();
+        showFeedback(dom.uploadFeedback, "Vidéo soumise : elle sera diffusée publiquement après validation administrateur.", "success");
+        setTimeout(closeUploadModal, 900);
+      } catch (err) {
+        showFeedback(dom.uploadFeedback, `Erreur lors de la publication : ${err.message || err}`, "error");
+      } finally { dom.submitVideoBtn.disabled = false; }
+    }
+
+    function registerCustomBookInCatalog(bookObj) {
+      state.customBooksMap.set(bookObj.title.toLowerCase(), bookObj);
+      const idx = state.torahBooks.findIndex((b) => b.title.toLowerCase() === bookObj.title.toLowerCase());
+      if (idx >= 0) state.torahBooks[idx] = bookObj;
+      else state.torahBooks.unshift(bookObj);
+    }
+
+    async function hydrateSavedAndPublicBooks() {
+      const savedBooks = await getAllRecordsFromIDB("books");
+      for (const rec of savedBooks) {
+        const objUrl = rec.fileBlob ? trackObjectUrl(rec.fileBlob) : rec.objectUrl;
+        if (!objUrl || !isSafeMediaUrl(objUrl)) continue;
+        registerCustomBookInCatalog({ id: rec.id, title: rec.title, heTitle: rec.heTitle || "Sauvegardé (Navigateur)", category: "Livres Locaux & Publics", isCustom: true, isPublic: false, isPdf: Boolean(rec.isPdf), fileBlob: rec.fileBlob || null, textContent: rec.textContent || "", objectUrl: objUrl });
+      }
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.from("community_books").select("*").eq("is_approved", true).order("created_at", { ascending: false });
+          if (!error && Array.isArray(data)) {
+            for (const row of data) {
+              if (!isSafeExternalHttpUrl(row.file_url)) continue;
+              registerCustomBookInCatalog({ id: row.id, title: row.title, heTitle: row.he_title || "Livre Public", category: "Livres Locaux & Publics", isCustom: true, isPublic: true, isPdf: Boolean(row.is_pdf), objectUrl: row.file_url });
+            }
+          }
+        } catch (err) {
+          console.warn("Chargement livres publics impossible :", err);
+        }
+      }
+    }
+
+    async function handleLocalBookFilesSelected(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      clearFeedback(dom.libraryStatusBanner);
+      const publishPublic = dom.publishLocalBookPublicCheckbox ? dom.publishLocalBookPublicCheckbox.checked : false;
+      let lastTitle = "";
+      for (const file of Array.from(fileList)) {
+        const cleanTitle = file.name.replace(/\.[^.]+$/, "").trim() || file.name;
+        const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+        const objectUrl = trackObjectUrl(file);
+        const textContent = !isPdf ? await file.text() : "";
+        const idbBook = { id: `local-book-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title: cleanTitle, heTitle: isPdf ? `PDF (${file.name})` : `Texte (${file.name})`, isPdf, fileBlob: file, textContent };
+        await saveRecordToIDB("books", idbBook);
+        let isNowPublic = false; let finalUrl = objectUrl;
+        if (publishPublic && supabaseClient) {
+          try {
+            const uploadedUrl = await uploadFileToSupabasePublic("books", file);
+            if (uploadedUrl && isSafeExternalHttpUrl(uploadedUrl)) {
+              const { error } = await supabaseClient.from("community_books").insert([{ title: cleanTitle, he_title: isPdf ? "Livre PDF Public" : "Texte Public", category: "Livres Locaux & Publics", file_url: uploadedUrl, is_pdf: isPdf, is_approved: true }]);
+              if (error) throw error;
+              isNowPublic = true;
+              finalUrl = uploadedUrl;
+            }
+          } catch (pubErr) {
+            showFeedback(dom.libraryStatusBanner, `Livre « ${cleanTitle} » enregistré en local, mais publication publique échouée : ${pubErr.message || pubErr}`, "error");
+          }
+        }
+        registerCustomBookInCatalog({ id: idbBook.id, title: cleanTitle, heTitle: isNowPublic ? "Livre Public" : "Sauvegardé (Navigateur)", category: "Livres Locaux & Publics", isCustom: true, isPublic: isNowPublic, isPdf, fileBlob: file, textContent, objectUrl: finalUrl });
+        lastTitle = cleanTitle;
+      }
+      renderTorahBooksList();
+      if (lastTitle) {
+        const pane = state.activeLibraryPane === 2 ? 2 : 1;
+        if (pane === 2) { dom.torahRefInput2.value = lastTitle; dom.torahChapterInput2.value = "1"; }
+        else { dom.torahRefInput.value = lastTitle; dom.torahChapterInput1.value = "1"; }
+        loadTorahPassage(lastTitle, 1, pane);
+      }
+    }
+
+    async function renderCustomBookInReader(customBook, activePage, readerBoxEl) {
+      const pageNum = Math.max(1, Number(activePage) || 1);
+      if (!isSafeMediaUrl(customBook.objectUrl)) {
+        readerBoxEl.innerHTML = `<p style="color:var(--error-text);">Lien de document non sécurisé.</p>`;
+        return;
+      }
+      const badgeHtml = customBook.isPublic ? `<span class="public-badge">Public</span>` : `<span class="local-badge">Navigateur</span>`;
+      if (customBook.isPdf) {
+        readerBoxEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:700;font-size:0.86rem;color:var(--accent-primary);">📖 ${escapeHtml(customBook.title)} — Page ${pageNum} ${badgeHtml}</div>
+            <a href="${escapeHtml(customBook.objectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">Plein écran ↗</a>
+          </div>
+          <div style="width:100%;height:410px;border-radius:10px;overflow:hidden;border:1px solid var(--glass-border);background:#111827;">
+            <iframe src="${escapeHtml(`${customBook.objectUrl}#page=${pageNum}`)}" style="width:100%;height:100%;border:none;" title="${escapeHtml(customBook.title)}"></iframe>
+          </div>
+        `;
+        return;
+      }
+      const rawText = customBook.textContent || (customBook.fileBlob ? await customBook.fileBlob.text() : "");
+      const paragraphs = stripHtmlTags(rawText).split(/\r?\n+/).map((l) => l.trim()).filter(Boolean);
+      const slice = paragraphs.slice((pageNum - 1) * 40, pageNum * 40);
+      readerBoxEl.innerHTML = `<div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">${escapeHtml(customBook.title)} — Section ${pageNum} ${badgeHtml}</div>${slice.map((l, i) => `<p><strong>${i + 1}.</strong> ${escapeHtml(l)}</p>`).join("")}`;
+    }
+
+    async function loadTorahBooksIndex() {
+      await hydrateSavedAndPublicBooks();
+      renderTorahBooksList();
+      if (state.torahLibraryLoaded) return;
+      try {
+        const res = await fetchWithTimeout("https://www.sefaria.org/api/index/", 7500);
+        if (!res.ok) return;
+        const indexData = await res.json();
+        const collected = []; const seen = new Set();
+        const walk = (nodes) => {
+          if (!Array.isArray(nodes)) return;
+          for (const n of nodes) {
+            if (n && n.title && !n.contents && !seen.has(n.title)) { seen.add(n.title); collected.push({ title: n.title, heTitle: n.heTitle || "", category: "Halakha & Moussar" }); }
+            else if (n && Array.isArray(n.contents)) walk(n.contents);
+          }
+        };
+        walk(indexData);
+        if (collected.length > 0) {
+          const map = new Map(state.torahBooks.map((b) => [b.title.toLowerCase(), b]));
+          for (const item of collected) { if (!map.has(item.title.toLowerCase())) { state.torahBooks.push(item); map.set(item.title.toLowerCase(), item); } }
+          state.torahLibraryLoaded = true;
+          renderTorahBooksList();
+        }
+      } catch (err) {
+        console.warn("Index Sefaria non chargé :", err);
+      }
+    }
+
+    function renderTorahBooksList() {
+      const q = (dom.torahSearchInput.value || "").toLowerCase().replace(/[״"]/g, '"').trim();
+      const matches = state.torahBooks.filter((b) => (state.selectedLibraryFilter === "Tous" || b.category === state.selectedLibraryFilter) && (!q || b.title.toLowerCase().includes(q) || (b.heTitle || "").toLowerCase().replace(/[״"]/g, '"').includes(q)));
+      dom.torahBooksGrid.innerHTML = matches.slice(0, 220).map((book) => `
+        <button type="button" class="library-book-btn" data-book-ref="${escapeHtml(book.title)}">
+          <div>${escapeHtml(book.title)} ${book.isPublic ? `<span class="public-badge">Public</span>` : (book.isCustom ? `<span class="local-badge">Navigateur</span>` : "")}</div>
+          <div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(book.heTitle || book.category || "")}</div>
+        </button>
+      `).join("");
+      dom.torahBooksGrid.querySelectorAll(".library-book-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ref = btn.getAttribute("data-book-ref");
+          const pane = state.activeLibraryPane === 2 ? 2 : 1;
+          if (pane === 2) { dom.torahRefInput2.value = ref; loadTorahPassage(ref, Number(dom.torahChapterInput2.value || 1), 2); }
+          else { dom.torahRefInput.value = ref; loadTorahPassage(ref, Number(dom.torahChapterInput1.value || 1), 1); }
+        });
+      });
+    }
+
+    function extractSefariaLines(data) {
+      if (!data || typeof data !== "object") return { heLines: [], enLines: [] };
+      if (Array.isArray(data.versions)) {
+        const heLines = []; const enLines = [];
+        for (const ver of data.versions) {
+          if (!ver || !ver.text) continue;
+          const flat = (Array.isArray(ver.text) ? ver.text.flat(Infinity) : [ver.text]).map(stripHtmlTags).filter(Boolean);
+          if (ver.language === "he" && heLines.length === 0) heLines.push(...flat);
+          else if (ver.language === "en" && enLines.length === 0) enLines.push(...flat);
+        }
+        return { heLines, enLines };
+      }
+      return {
+        heLines: Array.isArray(data.he) ? data.he.flat(Infinity).map(stripHtmlTags).filter(Boolean) : [],
+        enLines: Array.isArray(data.text) ? data.text.flat(Infinity).map(stripHtmlTags).filter(Boolean) : []
+      };
+    }
+
+    function isStrictTitleMatch(requestedTitle, foundTitle) {
+      const norm = (s) => String(s || "").toLowerCase().replace(/,\s*\d+.*$/, "").replace(/\s+\d+[ab]?(?::\d+.*)?$/i, "").replace(/[^a-z0-9\u0590-\u05ff\s]/gi, " ").replace(/\s+/g, " ").trim();
+      const req = norm(requestedTitle); const found = norm(foundTitle);
+      if (!req || !found) return false;
+      if (found === req) return true;
+      if (req.includes(" on ")) {
+        const [c, b] = req.split(" on ");
+        return c.split(" ").filter((w) => w.length >= 3).every((w) => found.includes(w)) && found.includes(b.trim());
+      }
+      return !found.includes(" on ") && req.split(" ").filter((w) => w.length >= 3).every((w) => found.includes(w));
+    }
+
+    async function searchHebrewBooksAndPdfPlatforms(bookTitle, hebrewTitle = "", pageNum = 1) {
+      const results = []; const seen = new Set(); const targetPage = Math.max(1, Number(pageNum) || 1);
+      const cleanHe = String(hebrewTitle || "").replace(/—.+$/, "").replace(/\(.*\)/, "").trim();
+      const cleanEn = String(bookTitle || "").replace(/\s+on\s+.+$/i, "").replace(/—.+$/, "").trim();
+      const combined = `${cleanEn} ${cleanHe}`.toLowerCase();
+      for (const entry of KNOWN_HEBREWBOOKS_VOLUMES) {
+        if (entry.keywords.some((kw) => combined.includes(kw.toLowerCase()))) {
+          for (const vol of entry.volumes) {
+            if (seen.has(vol.hbId)) continue; seen.add(vol.hbId);
+            results.push({ title: vol.title, embedUrl: `https://beta.hebrewbooks.org/pdfpager.aspx?req=${encodeURIComponent(vol.hbId)}&pgnum=${targetPage}`, pdfUrl: `https://download.hebrewbooks.org/downloadhandler.ashx?req=${encodeURIComponent(vol.hbId)}`, viewUrl: `https://hebrewbooks.org/${encodeURIComponent(vol.hbId)}` });
+          }
+        }
+      }
+      for (const term of [...new Set([cleanHe, cleanEn].filter(Boolean))]) {
+        try {
+          const res = await fetchWithTimeout(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(term)}&fl[]=identifier,title&rows=8&page=1&output=json`, 5000);
+          if (!res.ok) continue;
+          const docs = (await res.json())?.response?.docs || [];
+          for (const d of docs) {
+            const id = d.identifier; const t = Array.isArray(d.title) ? d.title[0] : String(d.title || "");
+            if (!id || !t || seen.has(id)) continue; seen.add(id);
+            results.push({ title: t, embedUrl: `https://archive.org/embed/${encodeURIComponent(id)}?ui=embed#page/${targetPage}`, pdfUrl: `https://archive.org/download/${encodeURIComponent(id)}/${encodeURIComponent(id)}.pdf`, viewUrl: `https://archive.org/details/${encodeURIComponent(id)}` });
+          }
+        } catch {}
+        if (results.length >= 6) break;
+      }
+      return results;
+    }
+
+    function renderInlinePdfResults(readerBoxEl, pdfMatches, activePage) {
+      const first = pdfMatches[0];
+      if (!isSafeExternalHttpUrl(first.embedUrl) || !isSafeExternalHttpUrl(first.pdfUrl) || !isSafeExternalHttpUrl(first.viewUrl)) {
+        readerBoxEl.innerHTML = `<p style="color:var(--error-text);">Source PDF invalide.</p>`;
+        return;
+      }
+      readerBoxEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="font-weight:700;font-size:0.86rem;color:var(--accent-primary);">📖 ${escapeHtml(first.title)} (Page ${activePage})</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="${escapeHtml(first.viewUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">Ouvrir ↗</a>
+            <a href="${escapeHtml(first.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:5px 10px;font-size:0.78rem;">PDF ↗</a>
+          </div>
+        </div>
+        <div style="width:100%;height:380px;border-radius:10px;overflow:hidden;border:1px solid var(--glass-border);background:#111827;">
+          <iframe src="${escapeHtml(first.embedUrl)}" style="width:100%;height:100%;border:none;" allowfullscreen loading="lazy" title="${escapeHtml(first.title)}"></iframe>
+        </div>
+      `;
+    }
+
+    async function loadPdfOnlyForPane(paneIndex = 1) {
+      const isPane2 = paneIndex === 2;
+      const refEl = isPane2 ? dom.torahRefInput2 : dom.torahRefInput;
+      const chEl = isPane2 ? dom.torahChapterInput2 : dom.torahChapterInput1;
+      const boxEl = isPane2 ? dom.torahReaderBox2 : dom.torahReaderBox;
+      const raw = (refEl.value || dom.torahSearchInput.value || "").trim();
+      if (!raw) return;
+      const page = Math.max(1, Number(chEl.value || 1));
+      const custom = state.customBooksMap.get(raw.toLowerCase());
+      if (custom) { await renderCustomBookInReader(custom, page, boxEl); return; }
+      const entry = state.torahBooks.find((b) => b.title.toLowerCase() === raw.toLowerCase());
+      const pdfs = await searchHebrewBooksAndPdfPlatforms(raw, entry ? entry.heTitle : "", page);
+      if (pdfs.length > 0) renderInlinePdfResults(boxEl, pdfs, page);
+      else renderBookNotFoundWithAlertForm(boxEl, raw, entry ? entry.heTitle : "");
+    }
+
+    async function loadTorahPassage(rawRef, chapterOverride = null, paneIndex = 1) {
+      const isPane2 = paneIndex === 2;
+      const refEl = isPane2 ? dom.torahRefInput2 : dom.torahRefInput;
+      const chEl = isPane2 ? dom.torahChapterInput2 : dom.torahChapterInput1;
+      const boxEl = isPane2 ? dom.torahReaderBox2 : dom.torahReaderBox;
+      const raw = (rawRef || refEl.value || dom.torahSearchInput.value || "").trim();
+      if (!raw) return;
+      const ch = chapterOverride !== null ? Math.max(1, Number(chapterOverride) || 1) : Math.max(1, Number(chEl.value || 1));
+      chEl.value = String(ch);
+      const custom = state.customBooksMap.get(raw.toLowerCase());
+      if (custom) { await renderCustomBookInReader(custom, ch, boxEl); return; }
+      const baseBook = raw.replace(/HaChayim/gi, "HaChaim").replace(/,\s*\d+.*$/, "").replace(/\s+\d+[ab]?$/i, "").trim();
+      const entry = state.torahBooks.find((b) => b.title.toLowerCase() === baseBook.toLowerCase());
+      const resolvedBook = entry ? entry.title : baseBook;
+      const heTitle = entry ? entry.heTitle : "";
+      boxEl.innerHTML = `<p style="color:var(--text-muted);">Recherche sur les APIs pour <strong>${escapeHtml(resolvedBook)}</strong>...</p>`;
+      const daf = ch === 1 ? 2 : ch;
+      const candidates = [`${resolvedBook} ${daf}a`, `${resolvedBook}, ${ch}`, `${resolvedBook} ${ch}`, resolvedBook];
+      for (const c of candidates) {
+        try {
+          const res = await fetchWithTimeout(`https://www.sefaria.org/api/v3/texts/${encodeURIComponent(c)}?version=primary`, 5000);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && !data.error && isStrictTitleMatch(resolvedBook, data.ref || data.indexTitle || c)) {
+            const { heLines, enLines } = extractSefariaLines(data);
+            const lines = heLines.length > 0 ? heLines : enLines;
+            if (lines.length > 0) {
+              boxEl.innerHTML = `<div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">${escapeHtml(data.ref || c)} (Sefaria)</div><div dir="${heLines.length > 0 ? "rtl" : "ltr"}" style="display:flex;flex-direction:column;gap:8px;">${lines.slice(0, 80).map((l, i) => `<p><strong>${i + 1}.</strong> ${escapeHtml(l)}</p>`).join("")}</div>`;
+              return;
+            }
+          }
+        } catch {}
+      }
+      const pdfs = await searchHebrewBooksAndPdfPlatforms(resolvedBook, heTitle, ch);
+      if (pdfs.length > 0) { renderInlinePdfResults(boxEl, pdfs, ch); return; }
+      renderBookNotFoundWithAlertForm(boxEl, resolvedBook, heTitle);
+    }
+
+    function renderBookNotFoundWithAlertForm(boxEl, bookTitle, heTitle) {
+      const formId = `alertForm_${Date.now()}`;
+      const inputId = `alertInp_${Date.now()}`;
+      const fbId = `alertFb_${Date.now()}`;
+      boxEl.innerHTML = `
+        <div style="padding:14px;border-radius:12px;background:var(--error-bg);border:1px solid rgba(239,68,68,0.35);margin-bottom:12px;">
+          <div style="font-weight:700;color:var(--error-text);margin-bottom:4px;">Pas trouvé : « ${escapeHtml(bookTitle)} »</div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);">Livre non disponible en accès direct pour le moment.</p>
+        </div>
+        <div style="padding:14px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--glass-border);">
+          <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">Souhaitez-vous être informé quand le livre sera en ligne ?</div>
+          <div id="${fbId}" class="feedback-msg"></div>
+          <form id="${formId}" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="${inputId}" class="form-control" style="flex:1;min-width:170px;" placeholder="Votre e-mail ou téléphone" required />
+            <button type="submit" class="btn btn-primary" style="padding:8px 14px;font-size:0.84rem;">M'informer</button>
+          </form>
+        </div>
+      `;
+      const form = document.getElementById(formId);
+      const inp = document.getElementById(inputId);
+      const fb = document.getElementById(fbId);
+      if (form && inp && fb) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const list = JSON.parse(localStorage.getItem("koltv_book_alerts") || "[]");
+          list.push({ book: bookTitle, heTitle, contact: inp.value.trim(), date: new Date().toISOString() });
+          localStorage.setItem("koltv_book_alerts", JSON.stringify(list));
+          inp.value = "";
+          showFeedback(fb, `Alerte enregistrée pour « ${bookTitle} ».`, "success");
+        });
+      }
+    }
+
+    async function loadParashaFromHebcal() {
+      const box = state.activeLibraryPane === 2 ? dom.torahReaderBox2 : dom.torahReaderBox;
+      try {
+        const res = await fetchWithTimeout("https://www.hebcal.com/hebcal?cfg=json&v=1&s=on&leyning=on");
+        const data = await res.json();
+        const p = (data.items || []).find((it) => it && typeof it.title === "string" && it.title.startsWith("Parashat "));
+        if (p) box.innerHTML = `<div style="font-weight:700;color:var(--accent-primary);margin-bottom:6px;">${escapeHtml(p.title)} ${escapeHtml(p.hebrew || "")}</div><p><strong>Torah :</strong> ${escapeHtml(p.leyning?.torah || "")}</p>`;
+      } catch {
+        box.innerHTML = `<p style="color:var(--error-text);">Paracha indisponible.</p>`;
+      }
+    }
+
+    function toggleSplitPaneMode() {
+      const next = dom.torahPane2.style.display === "none";
+      dom.torahPane2.style.display = next ? "flex" : "none";
+      dom.torahSplitContainer.style.gridTemplateColumns = next ? "" : "1fr";
+      dom.toggleSplitPaneBtn.textContent = next ? "2 livres côte à côte : ON" : "2 livres côte à côte : OFF";
+    }
+
+    function stepChapter(paneIndex, delta) {
+      const isPane2 = paneIndex === 2;
+      const inp = isPane2 ? dom.torahChapterInput2 : dom.torahChapterInput1;
+      const ref = isPane2 ? dom.torahRefInput2 : dom.torahRefInput;
+      state.activeLibraryPane = paneIndex;
+      const nextCh = Math.max(1, (Number(inp.value) || 1) + delta);
+      inp.value = String(nextCh);
+      loadTorahPassage(ref.value, nextCh, paneIndex);
+    }
+
+    function toggleHiddenTorahLibrary(forceOpen = null) {
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !dom.hiddenTorahLibrary.classList.contains("open");
+      dom.hiddenTorahLibrary.classList.toggle("open", shouldOpen);
+      if (shouldOpen) loadTorahBooksIndex();
+    }
+
+    function bindEvents() {
+      if (dom.toggleHiddenProEduBtn) dom.toggleHiddenProEduBtn.addEventListener("click", () => toggleHiddenProEducationSection());
+      if (dom.closeHiddenProEduBtn) dom.closeHiddenProEduBtn.addEventListener("click", () => toggleHiddenProEducationSection(false));
+      if (dom.addProEduVideoBtn) dom.addProEduVideoBtn.addEventListener("click", () => openUploadModal(true));
+      if (dom.proEduSubcategoriesBar) {
+        dom.proEduSubcategoriesBar.addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-pro-sub]");
+          if (!chip) return;
+          dom.proEduSubcategoriesBar.querySelectorAll(".category-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          state.selectedProSubcategory = chip.getAttribute("data-pro-sub") || "Toutes";
+          renderProEducationVideos();
+        });
+      }
+      if (dom.toggleModerationDrawerBtn) dom.toggleModerationDrawerBtn.addEventListener("click", () => toggleModerationDrawer());
+      if (dom.closeModerationDrawerBtn) dom.closeModerationDrawerBtn.addEventListener("click", () => toggleModerationDrawer(false));
+      if (dom.adminLoginForm) dom.adminLoginForm.addEventListener("submit", handleAdminLoginSubmit);
+      if (dom.lockAdminSessionBtn) dom.lockAdminSessionBtn.addEventListener("click", handleLockAdminSession);
+      if (dom.changeAdminPwdBtn) dom.changeAdminPwdBtn.addEventListener("click", () => { if (dom.adminChangePwdBox) dom.adminChangePwdBox.style.display = dom.adminChangePwdBox.style.display === "none" ? "block" : "none"; });
+      if (dom.cancelChangePwdBtn) dom.cancelChangePwdBtn.addEventListener("click", () => { if (dom.adminChangePwdBox) dom.adminChangePwdBox.style.display = "none"; });
+      if (dom.adminChangePwdForm) dom.adminChangePwdForm.addEventListener("submit", handleChangeAdminPasswordSubmit);
+      if (dom.toggleReportBoxBtn) dom.toggleReportBoxBtn.addEventListener("click", () => dom.reportVideoBox && dom.reportVideoBox.classList.toggle("open"));
+      if (dom.cancelReportBtn) dom.cancelReportBtn.addEventListener("click", () => dom.reportVideoBox && dom.reportVideoBox.classList.remove("open"));
+      if (dom.reportVideoForm) dom.reportVideoForm.addEventListener("submit", handleReportVideoSubmit);
+      if (dom.approveActiveVideoBtn) {
+        dom.approveActiveVideoBtn.addEventListener("click", async () => {
+          if (!state.activeVideo) return;
+          await setVideoApprovalState(state.activeVideo.id, true);
+          dom.watchApprovalStatusBadge.innerHTML = `<span class="public-badge">Approuvée</span>`;
+          dom.approveActiveVideoBtn.style.display = "none";
+        });
+      }
+      dom.toggleHiddenLibraryBtn.addEventListener("click", () => toggleHiddenTorahLibrary());
+      dom.closeHiddenLibraryBtn.addEventListener("click", () => toggleHiddenTorahLibrary(false));
+      if (dom.localBookFileInput) dom.localBookFileInput.addEventListener("change", (e) => { handleLocalBookFilesSelected(e.target.files); e.target.value = ""; });
+      dom.torahSearchInput.addEventListener("input", renderTorahBooksList);
+      if (dom.webDeepSearchBtn) dom.webDeepSearchBtn.addEventListener("click", () => loadTorahPassage(dom.torahSearchInput.value || dom.torahRefInput.value, 1, state.activeLibraryPane));
+      if (dom.libraryCollectionsBar) {
+        dom.libraryCollectionsBar.addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-lib-filter]");
+          if (!chip) return;
+          dom.libraryCollectionsBar.querySelectorAll(".category-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          state.selectedLibraryFilter = chip.getAttribute("data-lib-filter") || "Tous";
+          renderTorahBooksList();
+        });
+      }
+      if (dom.toggleSplitPaneBtn) dom.toggleSplitPaneBtn.addEventListener("click", toggleSplitPaneMode);
+      dom.loadTorahRefBtn.addEventListener("click", () => loadTorahPassage(dom.torahRefInput.value, Number(dom.torahChapterInput1.value || 1), 1));
+      if (dom.loadPdfDirectBtn1) dom.loadPdfDirectBtn1.addEventListener("click", () => loadPdfOnlyForPane(1));
+      dom.prevChapterBtn1.addEventListener("click", () => stepChapter(1, -1));
+      dom.nextChapterBtn1.addEventListener("click", () => stepChapter(1, 1));
+      dom.loadTorahRefBtn2.addEventListener("click", () => loadTorahPassage(dom.torahRefInput2.value, Number(dom.torahChapterInput2.value || 1), 2));
+      if (dom.loadPdfDirectBtn2) dom.loadPdfDirectBtn2.addEventListener("click", () => loadPdfOnlyForPane(2));
+      dom.prevChapterBtn2.addEventListener("click", () => stepChapter(2, -1));
+      dom.nextChapterBtn2.addEventListener("click", () => stepChapter(2, 1));
+      if (dom.loadParashaHebcalBtn) dom.loadParashaHebcalBtn.addEventListener("click", loadParashaFromHebcal);
+      dom.categoriesBar.addEventListener("click", (e) => {
+        const chip = e.target.closest(".category-chip");
+        if (!chip) return;
+        dom.categoriesBar.querySelectorAll(".category-chip").forEach((btn) => btn.classList.remove("active"));
+        chip.classList.add("active");
+        state.selectedCategory = chip.getAttribute("data-category");
+        renderVideos();
+      });
+      dom.searchInput.addEventListener("input", (e) => { state.searchQuery = e.target.value; renderVideos(); });
+      dom.resetHomeBtn.addEventListener("click", () => {
+        state.selectedCategory = "Toutes";
+        state.searchQuery = "";
+        dom.searchInput.value = "";
+        dom.categoriesBar.querySelectorAll(".category-chip").forEach((btn, i) => btn.classList.toggle("active", i === 0));
+        renderVideos();
+      });
+      dom.closeWatchModalBtn.addEventListener("click", closeWatchModal);
+      dom.shareVideoBtn.addEventListener("click", handleShareVideo);
+      dom.watchModal.addEventListener("click", (e) => { if (e.target === dom.watchModal) closeWatchModal(); });
+      dom.openUploadModalBtn.addEventListener("click", () => openUploadModal(false));
+      dom.closeUploadModalBtn.addEventListener("click", closeUploadModal);
+      dom.cancelUploadBtn.addEventListener("click", closeUploadModal);
+      dom.uploadModal.addEventListener("click", (e) => { if (e.target === dom.uploadModal) closeUploadModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeWatchModal(); closeUploadModal(); } });
+      dom.commentForm.addEventListener("submit", handleCommentSubmit);
+      dom.uploadVideoForm.addEventListener("submit", handleUploadSubmit);
+      window.addEventListener("beforeunload", () => {
+        for (const u of activeObjectUrls) {
+          try { URL.revokeObjectURL(u); } catch {}
+        }
+      });
+    }
+
+    refreshAdminInitializationStatus();
+    bindEvents();
+    loadVideos();
+  </script>
+</body>
+</html>

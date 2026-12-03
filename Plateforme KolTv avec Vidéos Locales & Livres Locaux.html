@@ -1,0 +1,3916 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KolTv — Plateforme Communautaire de Vidéos &amp; Cours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #e8eef7;
+      --bg-surface: rgba(255, 255, 255, 0.56);
+      --bg-subtle: rgba(255, 255, 255, 0.38);
+      --bg-hover: rgba(255, 255, 255, 0.72);
+      --glass-blur: blur(22px) saturate(165%);
+      --glass-border: rgba(255, 255, 255, 0.62);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-muted: #4b5563;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-gold: #b48a3c;
+      --accent-soft: rgba(29, 78, 216, 0.14);
+      --border-color: rgba(148, 163, 184, 0.28);
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-text: #065f46;
+      --error-bg: rgba(239, 68, 68, 0.18);
+      --error-text: #991b1b;
+      --shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 14px 36px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.18);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #090d16;
+        --bg-surface: rgba(20, 28, 45, 0.58);
+        --bg-subtle: rgba(30, 41, 66, 0.48);
+        --bg-hover: rgba(38, 52, 82, 0.75);
+        --glass-blur: blur(24px) saturate(170%);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent-primary: #60a5fa;
+        --accent-primary-hover: #93c5fd;
+        --accent-gold: #eab308;
+        --accent-soft: rgba(96, 165, 250, 0.18);
+        --border-color: rgba(148, 163, 184, 0.2);
+        --success-bg: rgba(16, 185, 129, 0.2);
+        --success-text: #6ee7b7;
+        --error-bg: rgba(248, 113, 113, 0.2);
+        --error-text: #fca5a5;
+        --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.48);
+        --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.68);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(212, 175, 55, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(99, 102, 241, 0.16), transparent 48%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-primary), #2c52c9);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-text h1 {
+      font-family: 'Frank Ruhl Libre', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--bg-hover);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28), var(--glass-highlight);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-primary-hover), var(--accent-primary));
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      border-color: var(--glass-border);
+      box-shadow: var(--glass-highlight);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .library-drawer {
+      display: none;
+      margin-bottom: 22px;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .library-drawer.open {
+      display: block;
+    }
+
+    .library-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .library-collections-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .library-book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .library-book-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .library-book-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent-primary);
+    }
+
+    .library-reader {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      max-height: 520px;
+      overflow-y: auto;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .library-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .library-pane {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .library-pane-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .library-chapter-input {
+      width: 72px;
+      padding: 8px 10px;
+    }
+
+    .library-pane .library-reader {
+      background-color: transparent;
+      border: none;
+      padding: 6px 2px 0;
+      max-height: 500px;
+    }
+
+    .api-sources-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .api-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .file-drop-box {
+      border: 1.5px dashed var(--accent-primary);
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .local-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: rgba(180, 138, 60, 0.2);
+      color: var(--accent-gold);
+      margin-left: 6px;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .community-banner {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .community-banner p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .community-banner strong {
+      color: var(--text-primary);
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .glass-chart-card {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+      min-width: 0;
+    }
+
+    .glass-chart-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      scrollbar-width: thin;
+    }
+
+    .category-chip {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--glass-highlight);
+    }
+
+    .category-chip:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .category-chip.active {
+      background: linear-gradient(135deg, var(--accent-primary), #3b82f6);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .video-card {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .video-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md), var(--glass-highlight);
+      border-color: var(--accent-primary);
+    }
+
+    .thumbnail-wrapper {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .thumbnail-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .duration-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background-color: rgba(15, 18, 24, 0.85);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .video-card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .video-category-tag {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background-color: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .video-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-speaker {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .speaker-link {
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 3px;
+      transition: var(--transition);
+    }
+
+    .speaker-link:hover {
+      color: var(--accent-primary);
+      text-decoration-color: var(--accent-primary);
+    }
+
+    .share-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .video-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 56px 24px;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      max-width: 640px;
+      margin: 24px auto;
+      box-shadow: var(--shadow-sm), var(--glass-highlight);
+    }
+
+    .status-box h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .status-box p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(9, 13, 22, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 920px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg), var(--glass-highlight);
+      animation: fadeInScale 0.18s ease-out;
+    }
+
+    .modal-panel.narrow {
+      max-width: 560px;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background-color: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      z-index: 5;
+    }
+
+    .modal-header h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .close-btn:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .player-container {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: #000000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .player-container video,
+    .player-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .watch-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .watch-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .watch-description {
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      white-space: pre-line;
+    }
+
+    .comments-section h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .comment-form {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--bg-hover);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea.form-control {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-item {
+      background-color: var(--bg-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      box-shadow: var(--glass-highlight);
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .comment-date {
+      color: var(--text-muted);
+    }
+
+    .comment-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: pre-line;
+    }
+
+    .feedback-msg {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feedback-msg.error {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .library-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 12px 14px;
+      }
+      .search-box {
+        order: 3;
+        max-width: 100%;
+        flex-basis: 100%;
+      }
+      .chart-canvas-wrap {
+        height: 190px;
+      }
+      .video-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .modal-body {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE PRINCIPAL -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="resetHomeBtn" title="Retour à l'accueil">
+        <div class="brand-badge">KT</div>
+        <div class="brand-text">
+          <h1>KolTv</h1>
+          <span>Vidéos &amp; Cours Communautaires</span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Rechercher un cours, un rav, un thème..."
+          aria-label="Rechercher une vidéo"
+        />
+      </div>
+
+      <button type="button" id="openUploadModalBtn" class="btn btn-primary">
+        + Publier une vidéo
+      </button>
+      <button
+        type="button"
+        id="toggleHiddenLibraryBtn"
+        class="btn btn-secondary"
+        style="padding: 8px 12px; font-size: 0.8rem; opacity: 0.85;"
+        title="Ouvrir la bibliothèque complète Multi-API & Livres Locaux"
+      >
+        📖
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="container">
+    <!-- BIBLIOTHÈQUE COMPLÈTE MULTI-API, PDF DIRECT & LIVRES LOCAUX -->
+    <section id="hiddenTorahLibrary" class="library-drawer" aria-label="Bibliothèque de livres de Torah">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
+        <h2 style="font-size: 1rem; font-weight: 700;">Bibliothèque 100% Torah Multi-API, PDF &amp; Livres Locaux</h2>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <label for="localBookFileInput" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.8rem; cursor: pointer;">
+            + Ajouter un livre local (PDF / TXT)
+          </label>
+          <input type="file" id="localBookFileInput" accept=".pdf,.txt,.md,.html,.htm,application/pdf,text/plain" multiple style="display: none;" />
+          <button type="button" id="closeHiddenLibraryBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+            Masquer
+          </button>
+        </div>
+      </div>
+
+      <div class="api-sources-strip" aria-label="APIs connectées">
+        <span>Sources connectées :</span>
+        <span class="api-badge">Fichiers Locaux (PDF/TXT)</span>
+        <span class="api-badge">Sefaria API</span>
+        <span class="api-badge">AlHaTorah API</span>
+        <span class="api-badge">Torah-Box API</span>
+        <span class="api-badge">Chaver Open Torah</span>
+        <span class="api-badge">Wikisource (HE/FR/EN)</span>
+        <span class="api-badge">HebrewBooks / Archive PDF</span>
+        <span class="api-badge">Hebcal API</span>
+      </div>
+
+      <div class="library-controls">
+        <input
+          type="text"
+          id="torahSearchInput"
+          class="form-control"
+          style="flex: 1; min-width: 220px;"
+          placeholder="Rechercher un livre, מפרש, livre local ou cours..."
+        />
+        <button type="button" id="webDeepSearchBtn" class="btn btn-secondary" style="padding: 9px 12px; font-size: 0.82rem;" title="Chercher sur toutes les APIs : Sefaria, AlHaTorah, Torah-Box, Wikisource, Chaver & HebrewBooks">
+          Chercher sur toutes les APIs
+        </button>
+        <button type="button" id="toggleSplitPaneBtn" class="btn btn-secondary" style="padding: 9px 12px; font-size: 0.82rem;">
+          2 livres côte à côte : ON
+        </button>
+        <button type="button" id="loadParashaHebcalBtn" class="btn btn-secondary" style="padding: 9px 12px; font-size: 0.82rem;" title="Charger la Paracha de la semaine via Hebcal & Torah-Box">
+          Paracha (Hebcal)
+        </button>
+      </div>
+
+      <div class="library-collections-bar" id="libraryCollectionsBar">
+        <button type="button" class="category-chip active" data-lib-filter="Tous">Tous les livres (100%)</button>
+        <button type="button" class="category-chip" data-lib-filter="Livres Locaux">Mes Livres Locaux</button>
+        <button type="button" class="category-chip" data-lib-filter="Mefarshim Shulchan Arukh">מפרשי שולחן ערוך</button>
+        <button type="button" class="category-chip" data-lib-filter="Mefarshim Guémara">מפרשי הגמרא</button>
+        <button type="button" class="category-chip" data-lib-filter="Rambam & Mefarshim">רמב״ם ומפרשיו</button>
+        <button type="button" class="category-chip" data-lib-filter="Tanakh & Mefarshim">תנ״ך, מדרש וזוהר</button>
+        <button type="button" class="category-chip" data-lib-filter="Tradition Tunisienne">Livres Tunisiens</button>
+        <button type="button" class="category-chip" data-lib-filter="Tradition Djerbienne">Livres Djerbiens</button>
+        <button type="button" class="category-chip" data-lib-filter="Halakha & Moussar">Halakha, Moussar &amp; Hassidout</button>
+      </div>
+
+      <div id="torahBooksGrid" class="library-book-list"></div>
+
+      <div id="torahSplitContainer" class="library-split-grid">
+        <div class="library-pane" id="torahPane1">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-primary);">Livre 1</div>
+          <div class="library-pane-controls">
+            <input
+              type="text"
+              id="torahRefInput"
+              class="form-control"
+              style="flex: 1; min-width: 140px;"
+              value="Shulchan Arukh, Orach Chayim"
+              placeholder="Livre / Référence 1"
+            />
+            <button type="button" id="prevChapterBtn1" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page précédente">◀</button>
+            <input
+              type="number"
+              id="torahChapterInput1"
+              class="form-control library-chapter-input"
+              min="1"
+              value="1"
+              aria-label="Chapitre ou Siman livre 1"
+            />
+            <button type="button" id="nextChapterBtn1" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page suivante">▶</button>
+            <button type="button" id="loadTorahRefBtn" class="btn btn-primary" style="padding: 8px 12px; font-size: 0.84rem;">
+              Lire
+            </button>
+            <button type="button" id="loadPdfDirectBtn1" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.8rem;" title="Afficher directement le PDF HebrewBooks / Archive">
+              PDF
+            </button>
+          </div>
+          <div id="torahReaderBox" class="library-reader">
+            Sélectionnez un livre dans la liste ou cliquez sur <strong>+ Ajouter un livre local (PDF / TXT)</strong> pour ouvrir vos propres fichiers PDF ou textes directement dans le lecteur.
+          </div>
+        </div>
+
+        <div class="library-pane" id="torahPane2">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-gold);">Livre 2 (Côte à côte)</div>
+          <div class="library-pane-controls">
+            <input
+              type="text"
+              id="torahRefInput2"
+              class="form-control"
+              style="flex: 1; min-width: 140px;"
+              value="Mishnah Berurah"
+              placeholder="Livre / Référence 2"
+            />
+            <button type="button" id="prevChapterBtn2" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page précédente">◀</button>
+            <input
+              type="number"
+              id="torahChapterInput2"
+              class="form-control library-chapter-input"
+              min="1"
+              value="1"
+              aria-label="Chapitre ou Siman livre 2"
+            />
+            <button type="button" id="nextChapterBtn2" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.82rem;" title="Chapitre / Siman / Page suivante">▶</button>
+            <button type="button" id="loadTorahRefBtn2" class="btn btn-primary" style="padding: 8px 12px; font-size: 0.84rem;">
+              Lire
+            </button>
+            <button type="button" id="loadPdfDirectBtn2" class="btn btn-secondary" style="padding: 8px 10px; font-size: 0.8rem;" title="Afficher directement le PDF HebrewBooks / Archive">
+              PDF
+            </button>
+          </div>
+          <div id="torahReaderBox2" class="library-reader">
+            Choisissez un second livre (en ligne ou local) pour étudier deux textes côte à côte.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="community-banner">
+      <p>
+        <strong>Espace dédié à l'étude, l'éthique et la transmission :</strong>
+        Partagez des contenus édifiants, respectueux et accessibles à toute la famille.
+      </p>
+      <span id="videoCountBadge" style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
+        Chargement...
+      </span>
+    </div>
+
+    <!-- GRAPHIQUES STATISTIQUES RESPONSIVES -->
+    <section class="analytics-grid" aria-label="Statistiques des cours">
+      <div class="glass-chart-card">
+        <h2>Répartition des vidéos par catégorie</h2>
+        <div class="chart-canvas-wrap">
+          <canvas id="categoryChartCanvas"></canvas>
+        </div>
+      </div>
+      <div class="glass-chart-card">
+        <h2>Vues par catégorie</h2>
+        <div class="chart-canvas-wrap">
+          <canvas id="viewsChartCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRE DE CATÉGORIES -->
+    <nav class="categories-bar" id="categoriesBar" aria-label="Catégories de vidéos">
+      <button type="button" class="category-chip active" data-category="Toutes">Toutes</button>
+      <button type="button" class="category-chip" data-category="Paracha & Guémara">Paracha &amp; Guémara</button>
+      <button type="button" class="category-chip" data-category="Moussar & Éthique">Moussar &amp; Éthique</button>
+      <button type="button" class="category-chip" data-category="Chabbat & Fêtes">Chabbat &amp; Fêtes</button>
+      <button type="button" class="category-chip" data-category="Histoire & Patrimoine">Histoire &amp; Patrimoine</button>
+      <button type="button" class="category-chip" data-category="Famille & Éducation">Famille &amp; Éducation</button>
+    </nav>
+
+    <!-- ZONE D'AFFICHAGE DES VIDÉOS -->
+    <section id="videosContainer" class="video-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- MODALE LECTEUR VIDÉO + COMMENTAIRES -->
+  <div class="modal-backdrop" id="watchModal" role="dialog" aria-modal="true" aria-labelledby="watchModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="watchModalTitle">Lecture de la vidéo</h2>
+        <button type="button" class="close-btn" id="closeWatchModalBtn" aria-label="Fermer le lecteur">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="player-container" id="playerContainer"></div>
+
+        <h3 class="watch-title" id="watchVideoTitle"></h3>
+        <div class="watch-meta-row">
+          <div>
+            <strong id="watchVideoSpeaker"></strong> &bull;
+            <span id="watchVideoCategory" class="video-category-tag"></span>
+          </div>
+          <div class="share-row">
+            <span id="watchVideoViews"></span> &bull;
+            <span id="watchVideoDate"></span>
+            <button type="button" id="shareVideoBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
+              🔗 Copier le lien
+            </button>
+          </div>
+        </div>
+        <div id="shareFeedback" class="feedback-msg"></div>
+
+        <div class="watch-description" id="watchVideoDescription"></div>
+
+        <div class="comments-section">
+          <h3>Commentaires de la communauté (<span id="commentsCount">0</span>)</h3>
+
+          <div id="commentFeedback" class="feedback-msg"></div>
+
+          <form id="commentForm" class="comment-form">
+            <div class="form-group">
+              <label for="commentAuthor">Votre prénom ou pseudo *</label>
+              <input type="text" id="commentAuthor" class="form-control" placeholder="Ex. David L." required maxlength="60" />
+            </div>
+            <div class="form-group">
+              <label for="commentContent">Votre message *</label>
+              <textarea id="commentContent" class="form-control" placeholder="Partagez un mot d'encouragement ou une question..." required maxlength="600"></textarea>
+            </div>
+            <div>
+              <button type="submit" id="submitCommentBtn" class="btn btn-primary">Publier le commentaire</button>
+            </div>
+          </form>
+
+          <div id="commentsList" class="comment-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE AJOUT DE VIDÉO (LIEN URL OU FICHIER VIDÉO LOCAL) -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2 id="uploadModalTitle">Publier une nouvelle vidéo</h2>
+        <button type="button" class="close-btn" id="closeUploadModalBtn" aria-label="Fermer la fenêtre">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="uploadFeedback" class="feedback-msg"></div>
+
+        <form id="uploadVideoForm" class="comment-form">
+          <div class="form-group">
+            <label for="videoTitle">Titre de la vidéo / du cours *</label>
+            <input type="text" id="videoTitle" class="form-control" required maxlength="140" />
+          </div>
+
+          <div class="form-group">
+            <label for="videoSpeaker">Intervenant / Rav / Auteur *</label>
+            <input type="text" id="videoSpeaker" class="form-control" required maxlength="100" />
+          </div>
+
+          <div class="form-group">
+            <label for="videoCategory">Catégorie *</label>
+            <select id="videoCategory" class="form-control" required>
+              <option value="Paracha & Guémara">Paracha &amp; Guémara</option>
+              <option value="Moussar & Éthique">Moussar &amp; Éthique</option>
+              <option value="Chabbat & Fêtes">Chabbat &amp; Fêtes</option>
+              <option value="Histoire & Patrimoine">Histoire &amp; Patrimoine</option>
+              <option value="Famille & Éducation">Famille &amp; Éducation</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="localVideoFileInput">Option A : Choisir une vidéo depuis votre appareil (MP4, WebM, MOV...)</label>
+            <div class="file-drop-box">
+              <input type="file" id="localVideoFileInput" accept="video/*" />
+              <span id="localVideoFileInfo" style="font-size: 0.78rem; color: var(--text-muted);">
+                Aucun fichier local sélectionné (lecture immédiate et durée détectée automatiquement).
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="videoUrl">Option B : Lien direct de la vidéo (.mp4) ou lien YouTube</label>
+            <input type="url" id="videoUrl" class="form-control" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="localThumbnailFileInput">Miniature locale (optionnel) ou lien image</label>
+            <input type="file" id="localThumbnailFileInput" accept="image/*" style="margin-bottom: 6px;" />
+            <input type="url" id="videoThumbnail" class="form-control" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="videoDuration">Durée approximative</label>
+            <input type="text" id="videoDuration" class="form-control" maxlength="15" />
+          </div>
+
+          <div class="form-group">
+            <label for="videoDescription">Description / Résumé</label>
+            <textarea id="videoDescription" class="form-control" maxlength="1500"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+            <button type="button" id="cancelUploadBtn" class="btn btn-secondary">Annuler</button>
+            <button type="submit" id="submitVideoBtn" class="btn btn-primary">Mettre en ligne</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // LOGIQUE SUPABASE, VIDÉOS LOCALES, LIVRES LOCAUX & BIBLIOTHÈQUE MULTI-API
+    // =========================================================================
+
+    const rawApiUrl = localStorage.getItem("koltv_supabase_url") || "https://wpskbwobfxfrgbttgazv.supabase.co";
+    const SUPABASE_URL = rawApiUrl.trim().replace(/\/rest\/v1\/?$/i, "");
+    const SUPABASE_ANON_KEY = "sb_publishable_xwt5ClgUd8AjZ4RXupi-Ow_BWebJ7dV";
+
+    let supabaseClient = null;
+    function initSupabaseClient() {
+      supabaseClient = null;
+      try {
+        if (
+          window.supabase &&
+          SUPABASE_URL.startsWith("https://") &&
+          !SUPABASE_URL.includes("VOTRE-PROJET-ID") &&
+          SUPABASE_ANON_KEY.length > 0 &&
+          !SUPABASE_ANON_KEY.includes("VOTRE-CLE-ANON")
+        ) {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (initError) {
+        console.error("Erreur d'initialisation Supabase :", initError);
+      }
+    }
+
+    initSupabaseClient();
+
+    // 1. 100% des Traités du Shas & מפרשי הגמרא
+    const TALMUD_TRACTATES = [
+      { en: "Berakhot", he: "ברכות" },
+      { en: "Shabbat", he: "שבת" },
+      { en: "Eruvin", he: "עירובין" },
+      { en: "Pesachim", he: "פסחים" },
+      { en: "Shekalim", he: "שקלים" },
+      { en: "Yoma", he: "יומא" },
+      { en: "Sukkah", he: "סוכה" },
+      { en: "Beitzah", he: "ביצה" },
+      { en: "Rosh Hashanah", he: "ראש השנה" },
+      { en: "Taanit", he: "תענית" },
+      { en: "Megillah", he: "מגילה" },
+      { en: "Moed Katan", he: "מועד קטן" },
+      { en: "Hagigah", he: "חגיגה" },
+      { en: "Yevamot", he: "יבמות" },
+      { en: "Ketubot", he: "כתובות" },
+      { en: "Nedarim", he: "נדרים" },
+      { en: "Nazir", he: "נזיר" },
+      { en: "Sotah", he: "סוטה" },
+      { en: "Gittin", he: "גיטין" },
+      { en: "Kiddushin", he: "קידושין" },
+      { en: "Bava Kamma", he: "בבא קמא" },
+      { en: "Bava Metzia", he: "בבא מציעא" },
+      { en: "Bava Batra", he: "בבא בתרא" },
+      { en: "Sanhedrin", he: "סנהדרין" },
+      { en: "Makkot", he: "מכות" },
+      { en: "Shevuot", he: "שבועות" },
+      { en: "Avodah Zarah", he: "עבודה זרה" },
+      { en: "Horayot", he: "הוריות" },
+      { en: "Zevachim", he: "זבחים" },
+      { en: "Menachot", he: "מנחות" },
+      { en: "Chullin", he: "חולין" },
+      { en: "Bekhorot", he: "בכורות" },
+      { en: "Arakhin", he: "ערכין" },
+      { en: "Temurah", he: "תמורה" },
+      { en: "Keritot", he: "כריתות" },
+      { en: "Meilah", he: "מעילה" },
+      { en: "Tamid", he: "תמיד" },
+      { en: "Niddah", he: "נידה" }
+    ];
+
+    const MEFARSHIM_GEMARA_PREFIXES = [
+      { en: "Rashi on", he: "רש״י על" },
+      { en: "Tosafot on", he: "תוספות על" },
+      { en: "Rosh on", he: "רא״ש על" },
+      { en: "Rif", he: "רי״ף" },
+      { en: "Ramban on", he: "רמב״ן על" },
+      { en: "Rashba on", he: "רשב״א על" },
+      { en: "Ritva on", he: "ריטב״א על" },
+      { en: "Ran on", he: "ר״ן על" },
+      { en: "Meiri on", he: "מאירי על" },
+      { en: "Nimukei Yosef on", he: "נימוקי יוסף על" },
+      { en: "Maharsha on", he: "מהרש״א על" },
+      { en: "Maharam on", he: "מהר״ם על" },
+      { en: "Maharam Shif on", he: "מהר״ם שיף על" },
+      { en: "Pnei Yehoshua on", he: "פני יהושע על" },
+      { en: "Chiddushei Rabbi Akiva Eiger on", he: "חידושי רבי עקיבא איגר על" },
+      { en: "Sfat Emet on", he: "שפת אמת על" },
+      { en: "Rashash on", he: "רש״ש על" },
+      { en: "Tosafot HaRosh on", he: "תוספות הרא״ש על" },
+      { en: "Tosafot Yeshanim on", he: "תוספות ישנים על" },
+      { en: "Mordechai on", he: "מרדכי על" },
+      { en: "Hagahot Maimoniot on", he: "הגהות מיימוניות על" },
+      { en: "Shitah Mekubetzet on", he: "שיטה מקובצת על" }
+    ];
+
+    const GENERATED_MEFARSHIM_GEMARA = [];
+    for (const tr of TALMUD_TRACTATES) {
+      GENERATED_MEFARSHIM_GEMARA.push({
+        title: tr.en,
+        heTitle: `גמרא ${tr.he}`,
+        category: "Mefarshim Guémara"
+      });
+      for (const m of MEFARSHIM_GEMARA_PREFIXES) {
+        const fullEn = m.en === "Rif" ? `Rif ${tr.en}` : `${m.en} ${tr.en}`;
+        GENERATED_MEFARSHIM_GEMARA.push({
+          title: fullEn,
+          heTitle: `${m.he} ${tr.he}`,
+          category: "Mefarshim Guémara"
+        });
+      }
+    }
+
+    // 2. 100% des מפרשי שולחן ערוך
+    const SHULCHAN_ARUKH_BOOKS = [
+      { title: "Shulchan Arukh, Orach Chayim", heTitle: "שולחן ערוך אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh, Yoreh De'ah", heTitle: "שולחן ערוך יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh, Even HaEzer", heTitle: "שולחן ערוך אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh, Choshen Mishpat", heTitle: "שולחן ערוך חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Tur, Orach Chaim", heTitle: "טור אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Tur, Yoreh Deah", heTitle: "טור יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Tur, Even HaEzer", heTitle: "טור אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Tur, Choshen Mishpat", heTitle: "טור חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Yosef, Orach Chaim", heTitle: "בית יוסף אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Yosef, Yoreh Deah", heTitle: "בית יוסף יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Yosef, Even HaEzer", heTitle: "בית יוסף אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Yosef, Choshen Mishpat", heTitle: "בית יוסף חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Darkhei Moshe, Orach Chaim", heTitle: "דרכי משה אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Darkhei Moshe, Yoreh Deah", heTitle: "דרכי משה יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Darkhei Moshe, Even HaEzer", heTitle: "דרכי משה אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Darkhei Moshe, Choshen Mishpat", heTitle: "דרכי משה חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Magen Avraham", heTitle: "מגן אברהם על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Turei Zahav on Shulchan Arukh, Orach Chayim", heTitle: "ט״ז על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Mishnah Berurah", heTitle: "משנה ברורה — חפץ חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Biur Halacha", heTitle: "ביאור הלכה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Sha'ar HaTziyun", heTitle: "שער הציון", category: "Mefarshim Shulchan Arukh" },
+      { title: "Ba'er Hetev on Shulchan Arukh, Orach Chayim", heTitle: "באר היטב על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Sha'arei Teshuvah on Shulchan Arukh, Orach Chayim", heTitle: "שערי תשובה על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Kaf HaChaim on Shulchan Arukh, Orach Chayim", heTitle: "כף החיים על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pri Megadim on Orach Chayim", heTitle: "פרי מגדים על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Eliyahu Rabbah on Orach Chayim", heTitle: "אליה רבה על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Machatzit HaShekel on Orach Chayim", heTitle: "מחצית השקל על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beur HaGra on Shulchan Arukh, Orach Chayim", heTitle: "ביאור הגר״א על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Chok Yaakov on Orach Chayim", heTitle: "חק יעקב על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Magen Giborim on Orach Chayim", heTitle: "מגן גיבורים על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Eshel Avraham on Orach Chayim", heTitle: "אשל אברהם (בוטשאטש) על אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Arukh HaShulchan, Orach Chayim", heTitle: "ערוך השולחן אורח חיים", category: "Mefarshim Shulchan Arukh" },
+      { title: "Shulchan Arukh HaRav", heTitle: "שולחן ערוך הרב — בעל התניא", category: "Mefarshim Shulchan Arukh" },
+      { title: "Siftei Kohen on Shulchan Arukh, Yoreh De'ah", heTitle: "ש״ך על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Turei Zahav on Shulchan Arukh, Yoreh De'ah", heTitle: "ט״ז על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pitchei Teshuva on Shulchan Arukh, Yoreh De'ah", heTitle: "פתחי תשובה על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Ba'er Hetev on Shulchan Arukh, Yoreh De'ah", heTitle: "באר היטב על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beur HaGra on Shulchan Arukh, Yoreh De'ah", heTitle: "ביאור הגר״א על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pri Megadim on Yoreh De'ah", heTitle: "פרי מגדים על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Nekudot HaKesef on Yoreh De'ah", heTitle: "נקודות הכסף על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pri Chadash on Yoreh De'ah", heTitle: "פרי חדש על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Kreiti U'Pleiti", heTitle: "כרתי ופלתי על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Chavot Da'at", heTitle: "חוות דעת על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Gilyon Maharsha on Yoreh De'ah", heTitle: "גליון מהרש״א על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Rabbi Akiva Eiger on Shulchan Arukh, Yoreh De'ah", heTitle: "הגהות רבי עקיבא איגר על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Dagul MeRevavah on Yoreh De'ah", heTitle: "דגול מרבבה על יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Arukh HaShulchan, Yoreh De'ah", heTitle: "ערוך השולחן יורה דעה", category: "Mefarshim Shulchan Arukh" },
+      { title: "Chelkat Mechokek", heTitle: "חלקת מחוקק על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Shmuel", heTitle: "בית שמואל על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pitchei Teshuva on Shulchan Arukh, Even HaEzer", heTitle: "פתחי תשובה על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Ba'er Hetev on Shulchan Arukh, Even HaEzer", heTitle: "באר היטב על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beur HaGra on Shulchan Arukh, Even HaEzer", heTitle: "ביאור הגר״א על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Avnei Miluim", heTitle: "אבני מילואים על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beit Meir on Even HaEzer", heTitle: "בית מאיר על אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Arukh HaShulchan, Even HaEzer", heTitle: "ערוך השולחן אבן העזר", category: "Mefarshim Shulchan Arukh" },
+      { title: "Me'irat Einayim (Sma)", heTitle: "סמ״ע — מאירת עיניים על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Siftei Kohen on Shulchan Arukh, Choshen Mishpat", heTitle: "ש״ך על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Ketzot HaChoshen", heTitle: "קצות החושן על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Netivot HaMishpat", heTitle: "נתיבות המשפט על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Pitchei Teshuva on Shulchan Arukh, Choshen Mishpat", heTitle: "פתחי תשובה על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Ba'er Hetev on Shulchan Arukh, Choshen Mishpat", heTitle: "באר היטב על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Beur HaGra on Shulchan Arukh, Choshen Mishpat", heTitle: "ביאור הגר״א על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Urim VeTumim", heTitle: "אורים ותומים על חושן משפט", category: "Mefarshim Shulchan Arukh" },
+      { title: "Arukh HaShulchan, Choshen Mishpat", heTitle: "ערוך השולחן חושן משפט", category: "Mefarshim Shulchan Arukh" }
+    ];
+
+    // 3. Rambam (Mishneh Torah) & Mefarshim
+    const RAMBAM_BOOKS = [
+      { title: "Mishneh Torah, Foundations of the Torah", heTitle: "רמב״ם — הלכות יסודי התורה", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Human Dispositions", heTitle: "רמב״ם — הלכות דעות", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Torah Study", heTitle: "רמב״ם — הלכות תלמוד תורה", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Repentance", heTitle: "רמב״ם — הלכות תשובה", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Prayer and the Priestly Blessing", heTitle: "רמב״ם — הלכות תפילה", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Sabbath", heTitle: "רמב״ם — הלכות שבת", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Forbidden Foods", heTitle: "רמב״ם — הלכות מאכלות אסורות", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Marriage", heTitle: "רמב״ם — הלכות אישות", category: "Rambam & Mefarshim" },
+      { title: "Mishneh Torah, Kings and Wars", heTitle: "רמב״ם — הלכות מלכים ומלחמות", category: "Rambam & Mefarshim" },
+      { title: "Kesef Mishneh", heTitle: "כסף משנה על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Maggid Mishneh", heTitle: "מגיד משנה על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Lechem Mishneh", heTitle: "לחם משנה על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Mishneh LaMelech", heTitle: "משנה למלך על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Raavad on Mishneh Torah", heTitle: "השגות הראב״ד על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Or Sameach", heTitle: "אור שמח על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Even HaAzel", heTitle: "אבן האזל על הרמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Guide for the Perplexed", heTitle: "מורה נבוכים — רמב״ם", category: "Rambam & Mefarshim" },
+      { title: "Sefer HaMitzvot", heTitle: "ספר המצוות לרמב״ם", category: "Rambam & Mefarshim" }
+    ];
+
+    // 4. Tanakh, Mefarshim du Houmach, Midrash & Zohar
+    const TANAKH_BOOKS = [
+      { title: "Genesis", heTitle: "בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Exodus", heTitle: "שמות", category: "Tanakh & Mefarshim" },
+      { title: "Leviticus", heTitle: "ויקרא", category: "Tanakh & Mefarshim" },
+      { title: "Numbers", heTitle: "במדבר", category: "Tanakh & Mefarshim" },
+      { title: "Deuteronomy", heTitle: "דברים", category: "Tanakh & Mefarshim" },
+      { title: "Rashi on Genesis", heTitle: "רש״י על בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Rashi on Exodus", heTitle: "רש״י על שמות", category: "Tanakh & Mefarshim" },
+      { title: "Rashi on Leviticus", heTitle: "רש״י על ויקרא", category: "Tanakh & Mefarshim" },
+      { title: "Rashi on Numbers", heTitle: "רש״י על במדבר", category: "Tanakh & Mefarshim" },
+      { title: "Rashi on Deuteronomy", heTitle: "רש״י על דברים", category: "Tanakh & Mefarshim" },
+      { title: "Ramban on Genesis", heTitle: "רמב״ן על בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Ibn Ezra on Genesis", heTitle: "אבן עזרא על בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Sforno on Genesis", heTitle: "ספורנו על בראשית", category: "Tanakh & Mefarshim" },
+      { title: "Or HaChaim on Genesis", heTitle: "אור החיים הקדוש על התורה", category: "Tanakh & Mefarshim" },
+      { title: "Kli Yakar on Genesis", heTitle: "כלי יקר על התורה", category: "Tanakh & Mefarshim" },
+      { title: "Ohr HaChaim on Exodus", heTitle: "אור החיים על שמות", category: "Tanakh & Mefarshim" },
+      { title: "Onkelos Genesis", heTitle: "תרגום אונקלוס", category: "Tanakh & Mefarshim" },
+      { title: "Psalms", heTitle: "תהילים", category: "Tanakh & Mefarshim" },
+      { title: "Proverbs", heTitle: "משלי", category: "Tanakh & Mefarshim" },
+      { title: "Job", heTitle: "איוב", category: "Tanakh & Mefarshim" },
+      { title: "Song of Songs", heTitle: "שיר השירים", category: "Tanakh & Mefarshim" },
+      { title: "Ecclesiastes", heTitle: "קהלת", category: "Tanakh & Mefarshim" },
+      { title: "Esther", heTitle: "מגילת אסתר", category: "Tanakh & Mefarshim" },
+      { title: "Bereishit Rabbah", heTitle: "מדרש בראשית רבה", category: "Tanakh & Mefarshim" },
+      { title: "Shemot Rabbah", heTitle: "מדרש שמות רבה", category: "Tanakh & Mefarshim" },
+      { title: "Midrash Tanchuma", heTitle: "מדרש תנחומא", category: "Tanakh & Mefarshim" },
+      { title: "Zohar", heTitle: "ספר הזוהר הקדוש", category: "Tanakh & Mefarshim" },
+      { title: "Tikkunei Zohar", heTitle: "תיקוני הזוהר", category: "Tanakh & Mefarshim" }
+    ];
+
+    const CURATED_LIBRARY_BOOKS = [
+      ...SHULCHAN_ARUKH_BOOKS,
+      ...GENERATED_MEFARSHIM_GEMARA,
+      ...RAMBAM_BOOKS,
+      ...TANAKH_BOOKS,
+
+      // Livres Tunisiens (תוניס)
+      { title: "Brit Kehouna", heTitle: "ברית כהונה — תוניס / ג׳רבה", category: "Tradition Tunisienne" },
+      { title: "Zera David", heTitle: "זרע דוד — תוניס", category: "Tradition Tunisienne" },
+      { title: "Divrei Emet", heTitle: "דברי אמת — תוניס", category: "Tradition Tunisienne" },
+      { title: "Choulhan Gavoha", heTitle: "שולחן גבוה — תוניס", category: "Tradition Tunisienne" },
+      { title: "Makel Noam", heTitle: "מקל נועם — תוניס", category: "Tradition Tunisienne" },
+      { title: "Kessef Nivhar", heTitle: "כסף נבחר — תוניס", category: "Tradition Tunisienne" },
+      { title: "Sefer HaZikaron", heTitle: "ספר הזיכרון — תוניס", category: "Tradition Tunisienne" },
+      { title: "Yismach Levav", heTitle: "ישמח לבב — תוניס", category: "Tradition Tunisienne" },
+      { title: "Hok LeYisrael Tunis", heTitle: "חוק לישראל — מנהג תוניס", category: "Tradition Tunisienne" },
+      { title: "Mishpat Tzedek Tunis", heTitle: "משפט צדק — תוניס", category: "Tradition Tunisienne" },
+      { title: "Erech HaShulchan", heTitle: "ערך השולחן — רבי יצחק טייב (תוניס)", category: "Tradition Tunisienne" },
+      { title: "Sefer HaZikaron R. Yitzchak Tayeb", heTitle: "ספר הזיכרון — רבי יצחק טייב", category: "Tradition Tunisienne" },
+
+      // Livres Djerbiens (ג׳רבה)
+      { title: "Brit Kehouna Djerba", heTitle: "ברית כהונה — רבי כלפון משה הכהן (ג׳רבה)", category: "Tradition Djerbienne" },
+      { title: "Shoel VeNishal", heTitle: "שואל ונשאל — רבי כלפון משה הכהן (ג׳רבה)", category: "Tradition Djerbienne" },
+      { title: "Yismach Moshe Djerba", heTitle: "ישמח משה — ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Otzar HaMitzvot Djerba", heTitle: "אוצר המצוות — ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Chachmei Djerba", heTitle: "חכמי ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Sidur Djerba", heTitle: "סידור ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Minhagei Djerba", heTitle: "מנהגי ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Chayei Moshe Djerba", heTitle: "חיי משה — ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Arugat HaBosem Djerba", heTitle: "ערוגת הבושם — ג׳רבה", category: "Tradition Djerbienne" },
+      { title: "Kol Moshe Djerba", heTitle: "קול משה — רבי משה עידאן (ג׳רבה)", category: "Tradition Djerbienne" },
+
+      // Halakha, Moussar & Hassidout
+      { title: "Ben Ish Hai", heTitle: "בן איש חי", category: "Halakha & Moussar" },
+      { title: "Kitzur Shulchan Arukh", heTitle: "קיצור שולחן ערוך", category: "Halakha & Moussar" },
+      { title: "Chayei Adam", heTitle: "חיי אדם", category: "Halakha & Moussar" },
+      { title: "Chochmat Adam", heTitle: "חכמת אדם", category: "Halakha & Moussar" },
+      { title: "Yalkut Yosef", heTitle: "ילקוט יוסף", category: "Halakha & Moussar" },
+      { title: "Nefesh HaChaim", heTitle: "נפש החיים", category: "Halakha & Moussar" },
+      { title: "Mesillat Yesharim", heTitle: "מסילת ישרים", category: "Halakha & Moussar" },
+      { title: "Derech Hashem", heTitle: "דרך ה׳ — רמח״ל", category: "Halakha & Moussar" },
+      { title: "Chovot HaLevavot", heTitle: "חובות הלבבות", category: "Halakha & Moussar" },
+      { title: "Orchot Tzadikim", heTitle: "אורחות צדיקים", category: "Halakha & Moussar" },
+      { title: "Shaarei Teshuvah", heTitle: "שערי תשובה — רבנו יונה", category: "Halakha & Moussar" },
+      { title: "Pirkei Avot", heTitle: "פרקי אבות", category: "Halakha & Moussar" },
+      { title: "Pele Yoetz", heTitle: "פלא יועץ", category: "Halakha & Moussar" },
+      { title: "Tanya", heTitle: "ספר התניא", category: "Halakha & Moussar" },
+      { title: "Likutei Moharan", heTitle: "ליקוטי מוהר״ן", category: "Halakha & Moussar" },
+      { title: "Kuzari", heTitle: "ספר הכוזרי", category: "Halakha & Moussar" },
+      { title: "Sefer HaChinukh", heTitle: "ספר החינוך", category: "Halakha & Moussar" }
+    ];
+
+    const KNOWN_HEBREWBOOKS_VOLUMES = [
+      {
+        keywords: ["brit kehouna", "brit kehuna", "brit kehunah", "ברית כהונה"],
+        volumes: [
+          { title: "ברית כהונה — חלק א׳ (אורח חיים) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37388" },
+          { title: "ברית כהונה — חלק ב׳ (יורה דעה) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37389" },
+          { title: "ברית כהונה — חלק ג׳ (אבן העזר) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37390" },
+          { title: "ברית כהונה — חלק ד׳ (חושן משפט) — רבי כלפון משה הכהן (ג׳רבה)", hbId: "37391" }
+        ]
+      },
+      {
+        keywords: ["shoel venishal", "שואל ונשאל"],
+        volumes: [
+          { title: "שו״ת שואל ונשאל — חלק א׳ — רבי כלפון משה הכהן (ג׳רבה)", hbId: "1455" },
+          { title: "שו״ת שואל ונשאל — חלק ב׳ — רבי כלפון משה הכהן (ג׳רבה)", hbId: "1456" },
+          { title: "שו״ת שואל ונשאל — חלק ג׳ — רבי כלפון משה הכהן (ג׳רבה)", hbId: "1457" },
+          { title: "שו״ת שואל ונשאל — חלק ד׳ — רבי כלפון משה הכהן (ג׳רבה)", hbId: "1458" }
+        ]
+      },
+      {
+        keywords: ["zera david", "זרע דוד"],
+        volumes: [
+          { title: "זרע דוד — תוניס", hbId: "40653" }
+        ]
+      },
+      {
+        keywords: ["choulhan gavoha", "shulchan gavoah", "שולחן גבוה"],
+        volumes: [
+          { title: "שולחן גבוה — חלק א׳", hbId: "36625" },
+          { title: "שולחן גבוה — חלק ב׳", hbId: "36626" }
+        ]
+      },
+      {
+        keywords: ["erech hashulchan", "ערך השולחן"],
+        volumes: [
+          { title: "ערך השולחן — רבי יצחק טייב (תוניס)", hbId: "36570" }
+        ]
+      },
+      {
+        keywords: ["sefer hazikaron", "ספר הזיכרון"],
+        volumes: [
+          { title: "ספר הזיכרון — רבי יצחק טייב (תוניס)", hbId: "36573" }
+        ]
+      },
+      {
+        keywords: ["makel noam", "מקל נועם"],
+        volumes: [
+          { title: "מקל נועם — תוניס", hbId: "41831" }
+        ]
+      },
+      {
+        keywords: ["kessef nivhar", "kesef nivchar", "כסף נבחר"],
+        volumes: [
+          { title: "כסף נבחר — תוניס", hbId: "40812" }
+        ]
+      }
+    ];
+
+    const state = {
+      videos: [],
+      localVideos: [],
+      selectedCategory: "Toutes",
+      searchQuery: "",
+      activeVideo: null,
+      comments: [],
+      categoryChart: null,
+      viewsChart: null,
+      torahBooks: [...CURATED_LIBRARY_BOOKS],
+      localBooksMap: new Map(),
+      selectedLibraryFilter: "Tous",
+      torahLibraryLoaded: false,
+      activeLibraryPane: 1
+    };
+
+    const DEFAULT_THUMBNAIL =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%231e293b'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23e2e8f0' font-family='sans-serif' font-size='26'%3EKolTv%3C/text%3E%3C/svg%3E";
+
+    const dom = {
+      videosContainer: document.getElementById("videosContainer"),
+      videoCountBadge: document.getElementById("videoCountBadge"),
+      categoriesBar: document.getElementById("categoriesBar"),
+      searchInput: document.getElementById("searchInput"),
+      resetHomeBtn: document.getElementById("resetHomeBtn"),
+
+      toggleHiddenLibraryBtn: document.getElementById("toggleHiddenLibraryBtn"),
+      closeHiddenLibraryBtn: document.getElementById("closeHiddenLibraryBtn"),
+      hiddenTorahLibrary: document.getElementById("hiddenTorahLibrary"),
+      localBookFileInput: document.getElementById("localBookFileInput"),
+      torahSearchInput: document.getElementById("torahSearchInput"),
+      webDeepSearchBtn: document.getElementById("webDeepSearchBtn"),
+      libraryCollectionsBar: document.getElementById("libraryCollectionsBar"),
+      toggleSplitPaneBtn: document.getElementById("toggleSplitPaneBtn"),
+      torahSplitContainer: document.getElementById("torahSplitContainer"),
+      torahPane2: document.getElementById("torahPane2"),
+      torahRefInput: document.getElementById("torahRefInput"),
+      torahChapterInput1: document.getElementById("torahChapterInput1"),
+      prevChapterBtn1: document.getElementById("prevChapterBtn1"),
+      nextChapterBtn1: document.getElementById("nextChapterBtn1"),
+      loadTorahRefBtn: document.getElementById("loadTorahRefBtn"),
+      loadPdfDirectBtn1: document.getElementById("loadPdfDirectBtn1"),
+      torahRefInput2: document.getElementById("torahRefInput2"),
+      torahChapterInput2: document.getElementById("torahChapterInput2"),
+      prevChapterBtn2: document.getElementById("prevChapterBtn2"),
+      nextChapterBtn2: document.getElementById("nextChapterBtn2"),
+      loadTorahRefBtn2: document.getElementById("loadTorahRefBtn2"),
+      loadPdfDirectBtn2: document.getElementById("loadPdfDirectBtn2"),
+      loadParashaHebcalBtn: document.getElementById("loadParashaHebcalBtn"),
+      torahBooksGrid: document.getElementById("torahBooksGrid"),
+      torahReaderBox: document.getElementById("torahReaderBox"),
+      torahReaderBox2: document.getElementById("torahReaderBox2"),
+
+      openUploadModalBtn: document.getElementById("openUploadModalBtn"),
+      closeUploadModalBtn: document.getElementById("closeUploadModalBtn"),
+      cancelUploadBtn: document.getElementById("cancelUploadBtn"),
+      uploadModal: document.getElementById("uploadModal"),
+      uploadVideoForm: document.getElementById("uploadVideoForm"),
+      uploadFeedback: document.getElementById("uploadFeedback"),
+      submitVideoBtn: document.getElementById("submitVideoBtn"),
+      localVideoFileInput: document.getElementById("localVideoFileInput"),
+      localVideoFileInfo: document.getElementById("localVideoFileInfo"),
+      localThumbnailFileInput: document.getElementById("localThumbnailFileInput"),
+      watchModal: document.getElementById("watchModal"),
+      closeWatchModalBtn: document.getElementById("closeWatchModalBtn"),
+      playerContainer: document.getElementById("playerContainer"),
+      watchVideoTitle: document.getElementById("watchVideoTitle"),
+      watchVideoSpeaker: document.getElementById("watchVideoSpeaker"),
+      watchVideoCategory: document.getElementById("watchVideoCategory"),
+      watchVideoViews: document.getElementById("watchVideoViews"),
+      watchVideoDate: document.getElementById("watchVideoDate"),
+      watchVideoDescription: document.getElementById("watchVideoDescription"),
+      shareVideoBtn: document.getElementById("shareVideoBtn"),
+      shareFeedback: document.getElementById("shareFeedback"),
+      commentsCount: document.getElementById("commentsCount"),
+      commentForm: document.getElementById("commentForm"),
+      commentAuthor: document.getElementById("commentAuthor"),
+      commentContent: document.getElementById("commentContent"),
+      submitCommentBtn: document.getElementById("submitCommentBtn"),
+      commentFeedback: document.getElementById("commentFeedback"),
+      commentsList: document.getElementById("commentsList")
+    };
+
+    function clearFeedback(element) {
+      element.textContent = "";
+      element.className = "feedback-msg";
+    }
+
+    function showFeedback(element, message, type) {
+      element.textContent = message;
+      element.className = `feedback-msg show ${type}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDateFr(dateStr) {
+      if (!dateStr) return "";
+      const date = new Date(dateStr);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function formatSecondsDuration(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return "";
+      const total = Math.floor(seconds);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stripHtmlTags(htmlStr) {
+      if (!htmlStr) return "";
+      const temp = document.createElement("div");
+      temp.innerHTML = String(htmlStr);
+      return (temp.textContent || temp.innerText || "").trim();
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 5500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function getYoutubeEmbedUrl(url) {
+      if (!url) return null;
+      const watchMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (watchMatch && watchMatch[1]) {
+        return `https://www.youtube.com/embed/${watchMatch[1]}?rel=0`;
+      }
+      return null;
+    }
+
+    function isSafeMediaUrl(url) {
+      if (!url || typeof url !== "string") return false;
+      const trimmed = url.trim();
+      if (trimmed.startsWith("blob:") || trimmed.startsWith("data:")) return true;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function getFilteredVideos() {
+      const query = state.searchQuery.trim().toLowerCase();
+      return state.videos.filter((video) => {
+        const matchesCategory =
+          state.selectedCategory === "Toutes" || video.category === state.selectedCategory;
+        if (!matchesCategory) return false;
+
+        if (!query) return true;
+        const haystack = [
+          video.title,
+          video.speaker,
+          video.category,
+          video.description
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        return haystack.includes(query);
+      });
+    }
+
+    function updateCharts() {
+      if (!window.Chart) return;
+
+      const categories = [
+        "Paracha & Guémara",
+        "Moussar & Éthique",
+        "Chabbat & Fêtes",
+        "Histoire & Patrimoine",
+        "Famille & Éducation"
+      ];
+
+      const videoCounts = categories.map(
+        (cat) => state.videos.filter((v) => v.category === cat).length
+      );
+      const viewCounts = categories.map((cat) =>
+        state.videos
+          .filter((v) => v.category === cat)
+          .reduce((acc, v) => acc + Number(v.views || 0), 0)
+      );
+
+      const palette = [
+        "rgba(29, 78, 216, 0.78)",
+        "rgba(180, 138, 60, 0.82)",
+        "rgba(16, 185, 129, 0.78)",
+        "rgba(99, 102, 241, 0.78)",
+        "rgba(14, 165, 233, 0.78)"
+      ];
+
+      const isDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const tickColor = isDark ? "#cbd5e1" : "#374151";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(15, 23, 42, 0.08)";
+
+      const catCtx = document.getElementById("categoryChartCanvas");
+      const viewsCtx = document.getElementById("viewsChartCanvas");
+      if (!catCtx || !viewsCtx) return;
+
+      if (state.categoryChart) state.categoryChart.destroy();
+      if (state.viewsChart) state.viewsChart.destroy();
+
+      state.categoryChart = new Chart(catCtx, {
+        type: "doughnut",
+        data: {
+          labels: categories,
+          datasets: [{
+            data: videoCounts,
+            backgroundColor: palette,
+            borderWidth: 1,
+            borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.8)"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "right",
+              labels: { color: tickColor, boxWidth: 12, font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      state.viewsChart = new Chart(viewsCtx, {
+        type: "bar",
+        data: {
+          labels: categories,
+          datasets: [{
+            label: "Vues",
+            data: viewCounts,
+            backgroundColor: palette,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, font: { size: 10 }, maxRotation: 25, minRotation: 0 },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: tickColor, precision: 0 },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderVideos() {
+      const filtered = getFilteredVideos();
+      dom.videoCountBadge.textContent =
+        filtered.length === 1 ? "1 vidéo" : `${filtered.length} vidéos`;
+
+      if (filtered.length === 0) {
+        dom.videosContainer.innerHTML = `
+          <div class="status-box" style="grid-column: 1 / -1;">
+            <h2>Aucune vidéo trouvée</h2>
+            <p>Essayez un autre mot-clé, changez de catégorie ou publiez une vidéo locale ou en ligne.</p>
+            <div style="margin-top: 14px;">
+              <button type="button" id="emptyResetFiltersBtn" class="btn btn-secondary">
+                Réinitialiser les filtres
+              </button>
+            </div>
+          </div>
+        `;
+        const resetBtn = document.getElementById("emptyResetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            dom.resetHomeBtn.click();
+          });
+        }
+        return;
+      }
+
+      dom.videosContainer.innerHTML = filtered
+        .map((video) => {
+          const safeThumb = isSafeMediaUrl(video.thumbnail_url)
+            ? video.thumbnail_url.trim()
+            : DEFAULT_THUMBNAIL;
+
+          return `
+            <article class="video-card" data-video-id="${escapeHtml(video.id)}">
+              <div class="thumbnail-wrapper">
+                <img
+                  src="${escapeHtml(safeThumb)}"
+                  alt="${escapeHtml(video.title)}"
+                  loading="lazy"
+                />
+                <span class="duration-badge">${escapeHtml(video.duration || "12:00")}</span>
+              </div>
+              <div class="video-card-body">
+                <div>
+                  <span class="video-category-tag">${escapeHtml(video.category)}</span>
+                  ${video.is_local ? `<span class="local-badge">Local</span>` : ""}
+                </div>
+                <h3 class="video-title">${escapeHtml(video.title)}</h3>
+                <p class="video-speaker">
+                  <span class="speaker-link" data-speaker="${escapeHtml(video.speaker)}" title="Filtrer par cet intervenant">
+                    ${escapeHtml(video.speaker)}
+                  </span>
+                </p>
+                <div class="video-meta">
+                  <span class="card-views-label">${Number(video.views || 0)} vues</span>
+                  <span>${escapeHtml(formatDateFr(video.created_at))}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      dom.videosContainer.querySelectorAll(".thumbnail-wrapper img").forEach((img) => {
+        img.addEventListener("error", () => {
+          if (img.src !== DEFAULT_THUMBNAIL) {
+            img.src = DEFAULT_THUMBNAIL;
+          }
+        });
+      });
+
+      dom.videosContainer.querySelectorAll(".video-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          const speakerEl = e.target.closest(".speaker-link");
+          if (speakerEl) {
+            e.stopPropagation();
+            const speakerName = speakerEl.getAttribute("data-speaker") || "";
+            state.searchQuery = speakerName;
+            dom.searchInput.value = speakerName;
+            renderVideos();
+            return;
+          }
+
+          const videoId = card.getAttribute("data-video-id");
+          if (videoId) {
+            openWatchModal(videoId);
+          }
+        });
+      });
+    }
+
+    function syncVideoViewsInPlace(videoId, newViews) {
+      const card = dom.videosContainer.querySelector(`.video-card[data-video-id="${CSS.escape(String(videoId))}"]`);
+      if (card) {
+        const label = card.querySelector(".card-views-label");
+        if (label) {
+          label.textContent = `${Number(newViews || 0)} vues`;
+        }
+      }
+      updateCharts();
+    }
+
+    async function handleShareVideo() {
+      if (!state.activeVideo) return;
+      clearFeedback(dom.shareFeedback);
+
+      if (state.activeVideo.is_local) {
+        showFeedback(
+          dom.shareFeedback,
+          "Cette vidéo est chargée depuis votre appareil local (accessible sur cette session).",
+          "success"
+        );
+        return;
+      }
+
+      const shareUrl = `${window.location.origin}${window.location.pathname}?video=${encodeURIComponent(state.activeVideo.id)}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+          showFeedback(dom.shareFeedback, "Lien de la vidéo copié dans le presse-papiers.", "success");
+        } else {
+          showFeedback(dom.shareFeedback, `Lien : ${shareUrl}`, "success");
+        }
+      } catch {
+        showFeedback(dom.shareFeedback, `Lien : ${shareUrl}`, "success");
+      }
+    }
+
+    async function loadVideos() {
+      if (!supabaseClient) {
+        state.videos = [...state.localVideos];
+        renderVideos();
+        updateCharts();
+        return;
+      }
+
+      dom.videosContainer.innerHTML = `
+        <div class="status-box" style="grid-column: 1 / -1;">
+          <h2>Chargement des vidéos...</h2>
+          <p>Connexion à votre base de données Supabase en cours.</p>
+        </div>
+      `;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("videos")
+          .select("*")
+          .eq("is_approved", true)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        state.videos = [...state.localVideos, ...(data || [])];
+        renderVideos();
+        updateCharts();
+
+        const params = new URLSearchParams(window.location.search);
+        const targetVideoId = params.get("video");
+        if (targetVideoId && !state.activeVideo) {
+          const found = state.videos.find((v) => String(v.id) === String(targetVideoId));
+          if (found) {
+            openWatchModal(found.id);
+          }
+        }
+      } catch (err) {
+        console.error("Erreur lors du chargement des vidéos :", err);
+        state.videos = [...state.localVideos];
+        if (state.videos.length > 0) {
+          renderVideos();
+          updateCharts();
+          return;
+        }
+        dom.videosContainer.innerHTML = `
+          <div class="status-box" style="grid-column: 1 / -1;">
+            <h2>Impossible de charger les vidéos</h2>
+            <p>Vérifiez que le script SQL a bien été exécuté dans Supabase et que les politiques RLS autorisent la lecture.</p>
+            <div style="margin-top: 14px;">
+              <button type="button" id="retryLoadVideosBtn" class="btn btn-secondary">Réessayer</button>
+            </div>
+          </div>
+        `;
+        const retryBtn = document.getElementById("retryLoadVideosBtn");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", loadVideos);
+        }
+      }
+    }
+
+    async function openWatchModal(videoId) {
+      const video = state.videos.find((v) => String(v.id) === String(videoId));
+      if (!video) return;
+
+      state.activeVideo = video;
+      clearFeedback(dom.commentFeedback);
+      clearFeedback(dom.shareFeedback);
+      dom.commentForm.reset();
+
+      dom.watchVideoTitle.textContent = video.title;
+      dom.watchVideoSpeaker.textContent = video.speaker;
+      dom.watchVideoCategory.textContent = video.category;
+      dom.watchVideoViews.textContent = `${Number(video.views || 0)} vues`;
+      dom.watchVideoDate.textContent = formatDateFr(video.created_at);
+      dom.watchVideoDescription.textContent =
+        video.description && video.description.trim()
+          ? video.description
+          : "Aucune description fournie pour cette vidéo.";
+
+      const ytEmbed = getYoutubeEmbedUrl(video.video_url);
+      if (ytEmbed) {
+        dom.playerContainer.innerHTML = `<iframe src="${escapeHtml(ytEmbed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (isSafeMediaUrl(video.video_url)) {
+        dom.playerContainer.innerHTML = `<video src="${escapeHtml(video.video_url)}" controls autoplay playsinline></video>`;
+      } else {
+        dom.playerContainer.innerHTML = `<div style="color:#fff;padding:24px;text-align:center;">Lien vidéo non pris en charge.</div>`;
+      }
+
+      dom.watchModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      if (video.is_local) {
+        video.views = Number(video.views || 0) + 1;
+        dom.watchVideoViews.textContent = `${video.views} vues`;
+        syncVideoViewsInPlace(video.id, video.views);
+        state.comments = video.local_comments || [];
+        renderComments();
+        return;
+      }
+
+      if (supabaseClient) {
+        try {
+          const { error: rpcError } = await supabaseClient.rpc("increment_video_views", { target_video_id: video.id });
+          if (!rpcError) {
+            video.views = Number(video.views || 0) + 1;
+            dom.watchVideoViews.textContent = `${video.views} vues`;
+            syncVideoViewsInPlace(video.id, video.views);
+          }
+        } catch (viewErr) {
+          console.error("Erreur lors de l'incrémentation des vues :", viewErr);
+        }
+      }
+
+      await loadComments(video.id);
+    }
+
+    function closeWatchModal() {
+      dom.watchModal.classList.remove("open");
+      dom.playerContainer.innerHTML = "";
+      state.activeVideo = null;
+      document.body.style.overflow = "";
+      if (window.location.search.includes("video=")) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    }
+
+    async function loadComments(videoId) {
+      dom.commentsList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.88rem;">Chargement des commentaires...</p>`;
+
+      if (!supabaseClient) return;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("comments")
+          .select("*")
+          .eq("video_id", videoId)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        state.comments = data || [];
+        renderComments();
+      } catch (err) {
+        console.error("Erreur lors du chargement des commentaires :", err);
+        dom.commentsList.innerHTML = `<p style="color: var(--error-text); font-size: 0.88rem;">Impossible de charger les commentaires.</p>`;
+      }
+    }
+
+    function renderComments() {
+      dom.commentsCount.textContent = String(state.comments.length);
+
+      if (state.comments.length === 0) {
+        dom.commentsList.innerHTML = `
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Aucun commentaire pour le moment. Soyez le premier à laisser un message.
+          </p>
+        `;
+        return;
+      }
+
+      dom.commentsList.innerHTML = state.comments
+        .map(
+          (comment) => `
+            <div class="comment-item">
+              <div class="comment-header">
+                <span class="comment-author">${escapeHtml(comment.author_name)}</span>
+                <span class="comment-date">${formatDateFr(comment.created_at)}</span>
+              </div>
+              <p class="comment-text">${escapeHtml(comment.content)}</p>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    async function handleCommentSubmit(event) {
+      event.preventDefault();
+      clearFeedback(dom.commentFeedback);
+
+      if (!state.activeVideo) return;
+
+      const authorName = dom.commentAuthor.value.trim();
+      const content = dom.commentContent.value.trim();
+
+      if (authorName.length < 2 || content.length < 2) {
+        showFeedback(dom.commentFeedback, "Merci de renseigner votre nom et un commentaire.", "error");
+        return;
+      }
+
+      if (state.activeVideo.is_local) {
+        if (!Array.isArray(state.activeVideo.local_comments)) {
+          state.activeVideo.local_comments = [];
+        }
+        state.activeVideo.local_comments.unshift({
+          author_name: authorName,
+          content,
+          created_at: new Date().toISOString()
+        });
+        state.comments = state.activeVideo.local_comments;
+        dom.commentForm.reset();
+        renderComments();
+        showFeedback(dom.commentFeedback, "Votre commentaire a été ajouté sur cette vidéo locale.", "success");
+        return;
+      }
+
+      if (!supabaseClient) return;
+
+      dom.submitCommentBtn.disabled = true;
+      dom.submitCommentBtn.textContent = "Publication...";
+
+      try {
+        const { error } = await supabaseClient.from("comments").insert([
+          {
+            video_id: state.activeVideo.id,
+            author_name: authorName,
+            content: content
+          }
+        ]);
+
+        if (error) throw error;
+
+        dom.commentForm.reset();
+        showFeedback(dom.commentFeedback, "Votre commentaire a bien été publié.", "success");
+        await loadComments(state.activeVideo.id);
+      } catch (err) {
+        console.error("Erreur lors de l'envoi du commentaire :", err);
+        showFeedback(dom.commentFeedback, "Erreur lors de la publication du commentaire.", "error");
+      } finally {
+        dom.submitCommentBtn.disabled = false;
+        dom.submitCommentBtn.textContent = "Publier le commentaire";
+      }
+    }
+
+    function openUploadModal() {
+      clearFeedback(dom.uploadFeedback);
+      dom.uploadVideoForm.reset();
+      if (dom.localVideoFileInfo) {
+        dom.localVideoFileInfo.textContent =
+          "Aucun fichier local sélectionné (lecture immédiate et durée détectée automatiquement).";
+      }
+      dom.uploadModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeUploadModal() {
+      dom.uploadModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function generateVideoFrameThumbnail(videoObjectUrl) {
+      return new Promise((resolve) => {
+        const tempVid = document.createElement("video");
+        tempVid.preload = "metadata";
+        tempVid.muted = true;
+        tempVid.playsInline = true;
+        tempVid.src = videoObjectUrl;
+
+        const cleanup = () => {
+          tempVid.removeAttribute("src");
+          tempVid.load();
+        };
+
+        tempVid.addEventListener("loadeddata", () => {
+          try {
+            tempVid.currentTime = Math.min(1, (tempVid.duration || 2) / 3);
+          } catch {
+            cleanup();
+            resolve({ thumb: "", duration: formatSecondsDuration(tempVid.duration) });
+          }
+        });
+
+        tempVid.addEventListener("seeked", () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 640;
+            canvas.height = 360;
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              ctx.drawImage(tempVid, 0, 0, canvas.width, canvas.height);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+              const dur = formatSecondsDuration(tempVid.duration);
+              cleanup();
+              resolve({ thumb: dataUrl, duration: dur });
+              return;
+            }
+          } catch {
+            // Repli par défaut
+          }
+          const dur = formatSecondsDuration(tempVid.duration);
+          cleanup();
+          resolve({ thumb: "", duration: dur });
+        });
+
+        tempVid.addEventListener("error", () => {
+          cleanup();
+          resolve({ thumb: "", duration: "" });
+        });
+      });
+    }
+
+    async function handleUploadSubmit(event) {
+      event.preventDefault();
+      clearFeedback(dom.uploadFeedback);
+
+      const title = document.getElementById("videoTitle").value.trim();
+      const speaker = document.getElementById("videoSpeaker").value.trim();
+      const category = document.getElementById("videoCategory").value;
+      const localVideoFile = dom.localVideoFileInput && dom.localVideoFileInput.files ? dom.localVideoFileInput.files[0] : null;
+      const localThumbFile = dom.localThumbnailFileInput && dom.localThumbnailFileInput.files ? dom.localThumbnailFileInput.files[0] : null;
+      const videoUrl = document.getElementById("videoUrl").value.trim();
+      const thumbnailUrl = document.getElementById("videoThumbnail").value.trim();
+      let duration = (document.getElementById("videoDuration").value || "").trim();
+      const description = document.getElementById("videoDescription").value.trim();
+
+      if (title.length < 3 || speaker.length < 2) {
+        showFeedback(
+          dom.uploadFeedback,
+          "Veuillez renseigner un titre (3 caractères min.) et le nom de l'intervenant.",
+          "error"
+        );
+        return;
+      }
+
+      if (!localVideoFile && !isSafeMediaUrl(videoUrl)) {
+        showFeedback(
+          dom.uploadFeedback,
+          "Choisissez un fichier vidéo local (Option A) ou indiquez un lien vidéo valide http/https (Option B).",
+          "error"
+        );
+        return;
+      }
+
+      // Publication d'une vidéo locale
+      if (localVideoFile) {
+        dom.submitVideoBtn.disabled = true;
+        dom.submitVideoBtn.textContent = "Chargement de la vidéo locale...";
+
+        try {
+          const blobVideoUrl = URL.createObjectURL(localVideoFile);
+          let resolvedThumb = thumbnailUrl || DEFAULT_THUMBNAIL;
+
+          if (localThumbFile) {
+            resolvedThumb = URL.createObjectURL(localThumbFile);
+          } else if (!thumbnailUrl) {
+            const extracted = await generateVideoFrameThumbnail(blobVideoUrl);
+            if (extracted.thumb) resolvedThumb = extracted.thumb;
+            if (!duration && extracted.duration) duration = extracted.duration;
+          }
+
+          const newLocalVideo = {
+            id: `local-video-${Date.now()}`,
+            created_at: new Date().toISOString(),
+            title,
+            speaker,
+            category,
+            video_url: blobVideoUrl,
+            thumbnail_url: resolvedThumb,
+            duration: duration || "Vidéo locale",
+            description: description || `Fichier local : ${localVideoFile.name}`,
+            views: 0,
+            is_approved: true,
+            is_local: true,
+            local_comments: []
+          };
+
+          state.localVideos.unshift(newLocalVideo);
+          state.videos.unshift(newLocalVideo);
+          renderVideos();
+          updateCharts();
+
+          showFeedback(dom.uploadFeedback, "Votre vidéo locale est publiée et prête à être lue !", "success");
+          setTimeout(() => {
+            closeUploadModal();
+          }, 600);
+        } catch (err) {
+          console.error("Erreur lors du chargement de la vidéo locale :", err);
+          showFeedback(dom.uploadFeedback, "Impossible de lire ce fichier vidéo local.", "error");
+        } finally {
+          dom.submitVideoBtn.disabled = false;
+          dom.submitVideoBtn.textContent = "Mettre en ligne";
+        }
+        return;
+      }
+
+      // Publication d'une vidéo en ligne via Supabase
+      if (!supabaseClient) {
+        showFeedback(dom.uploadFeedback, "Vérifiez la configuration Supabase avant de publier un lien en ligne.", "error");
+        return;
+      }
+
+      if (thumbnailUrl && !isSafeMediaUrl(thumbnailUrl)) {
+        showFeedback(
+          dom.uploadFeedback,
+          "Le lien de la miniature doit commencer par http:// ou https://.",
+          "error"
+        );
+        return;
+      }
+
+      dom.submitVideoBtn.disabled = true;
+      dom.submitVideoBtn.textContent = "Publication...";
+
+      try {
+        const resolvedThumb = localThumbFile ? URL.createObjectURL(localThumbFile) : (thumbnailUrl || DEFAULT_THUMBNAIL);
+        const { error } = await supabaseClient.from("videos").insert([
+          {
+            title,
+            speaker,
+            category,
+            video_url: videoUrl,
+            thumbnail_url: resolvedThumb.startsWith("blob:") ? DEFAULT_THUMBNAIL : resolvedThumb,
+            duration,
+            description,
+            views: 0,
+            is_approved: true
+          }
+        ]);
+
+        if (error) throw error;
+
+        showFeedback(dom.uploadFeedback, "La vidéo est maintenant en ligne !", "success");
+        await loadVideos();
+
+        setTimeout(() => {
+          closeUploadModal();
+        }, 700);
+      } catch (err) {
+        console.error("Erreur lors de l'ajout de la vidéo :", err);
+        showFeedback(
+          dom.uploadFeedback,
+          "Impossible d'ajouter la vidéo. Vérifiez vos règles RLS dans Supabase.",
+          "error"
+        );
+      } finally {
+        dom.submitVideoBtn.disabled = false;
+        dom.submitVideoBtn.textContent = "Mettre en ligne";
+      }
+    }
+
+    // =========================================================================
+    // AJOUT ET LECTURE DE LIVRES LOCAUX (PDF, TXT, MD, HTML)
+    // =========================================================================
+
+    function handleLocalBookFilesSelected(fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      let lastAddedTitle = "";
+      for (const file of Array.from(fileList)) {
+        const cleanTitle = file.name.replace(/\.[^.]+$/, "").trim() || file.name;
+        const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+        const objectUrl = URL.createObjectURL(file);
+
+        const localEntry = {
+          title: cleanTitle,
+          heTitle: isPdf ? `PDF Local (${file.name})` : `Texte Local (${file.name})`,
+          category: "Livres Locaux",
+          isLocal: true,
+          isPdf,
+          file,
+          objectUrl
+        };
+
+        state.localBooksMap.set(cleanTitle.toLowerCase(), localEntry);
+
+        const existingIndex = state.torahBooks.findIndex(
+          (b) => b.title.toLowerCase() === cleanTitle.toLowerCase()
+        );
+        if (existingIndex >= 0) {
+          state.torahBooks[existingIndex] = localEntry;
+        } else {
+          state.torahBooks.unshift(localEntry);
+        }
+
+        lastAddedTitle = cleanTitle;
+      }
+
+      // Basculer sur l'onglet "Mes Livres Locaux" et ouvrir le dernier livre ajouté
+      state.selectedLibraryFilter = "Livres Locaux";
+      if (dom.libraryCollectionsBar) {
+        dom.libraryCollectionsBar.querySelectorAll(".category-chip").forEach((c) => {
+          c.classList.toggle("active", c.getAttribute("data-lib-filter") === "Livres Locaux");
+        });
+      }
+
+      renderTorahBooksList();
+
+      if (lastAddedTitle) {
+        const targetPane = state.activeLibraryPane === 2 ? 2 : 1;
+        if (targetPane === 2) {
+          dom.torahRefInput2.value = lastAddedTitle;
+          dom.torahChapterInput2.value = "1";
+        } else {
+          dom.torahRefInput.value = lastAddedTitle;
+          dom.torahChapterInput1.value = "1";
+        }
+        loadTorahPassage(lastAddedTitle, 1, targetPane);
+      }
+    }
+
+    async function renderLocalBookInReader(localBook, activePage, readerBoxEl) {
+      const pageNum = Math.max(1, Number(activePage) || 1);
+
+      if (localBook.isPdf) {
+        const pdfSrcWithPage = `${localBook.objectUrl}#page=${pageNum}`;
+        readerBoxEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:700;font-size:0.86rem;color:var(--accent-primary);">
+              📖 ${escapeHtml(localBook.title)} — Page ${pageNum} <span class="local-badge">Livre Local PDF</span>
+            </div>
+            <a href="${escapeHtml(localBook.objectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">
+              Plein écran ↗
+            </a>
+          </div>
+          <div style="width:100%;height:410px;border-radius:10px;overflow:hidden;border:1px solid var(--glass-border);background:#111827;">
+            <iframe
+              src="${escapeHtml(pdfSrcWithPage)}"
+              style="width:100%;height:100%;border:none;"
+              title="${escapeHtml(localBook.title)}"
+            ></iframe>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const rawText = await localBook.file.text();
+        const plain = /\.html?$/i.test(localBook.file.name) ? stripHtmlTags(rawText) : rawText;
+        const paragraphs = plain
+          .split(/\r?\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        const pageSize = 40;
+        const startIdx = (pageNum - 1) * pageSize;
+        const slice = paragraphs.slice(startIdx, startIdx + pageSize);
+        const displaySlice = slice.length > 0 ? slice : paragraphs.slice(0, pageSize);
+        const isHe = displaySlice.some((l) => /[\u0590-\u05ff]/.test(l));
+
+        readerBoxEl.innerHTML = `
+          <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+            ${escapeHtml(localBook.title)} — Section ${pageNum} <span class="local-badge">Livre Local</span>
+          </div>
+          <div dir="${isHe ? "rtl" : "ltr"}" style="display:flex;flex-direction:column;gap:8px;">
+            ${displaySlice
+              .map((line, idx) => `<p><strong>${startIdx + idx + 1}.</strong> ${escapeHtml(line)}</p>`)
+              .join("")}
+          </div>
+        `;
+      } catch (err) {
+        console.error("Erreur lecture livre local :", err);
+        readerBoxEl.innerHTML = `<p style="color:var(--error-text);">Impossible de lire ce fichier local.</p>`;
+      }
+    }
+
+    // =========================================================================
+    // BIBLIOTHÈQUE MULTI-API : SEFARIA, ALHATORAH, TORAH-BOX, CHAVER, WIKISOURCE,
+    // HEBREWBOOKS / INTERNET ARCHIVE, OPEN LIBRARY, HATHITRUST & HEBCAL
+    // =========================================================================
+
+    function mergeLibraryBooks(newItems) {
+      const existingMap = new Map(
+        state.torahBooks.map((b) => [b.title.toLowerCase(), b])
+      );
+      for (const item of newItems) {
+        if (!item || !item.title) continue;
+        const key = item.title.trim().toLowerCase();
+        if (!existingMap.has(key)) {
+          const entry = {
+            title: item.title.trim(),
+            heTitle: item.heTitle || "",
+            category: item.category || "Catalogue Sefaria"
+          };
+          state.torahBooks.push(entry);
+          existingMap.set(key, entry);
+        }
+      }
+    }
+
+    function mapSefariaCategoryToTab(rawCat) {
+      const c = String(rawCat || "").toLowerCase();
+      if (c.includes("shulchan") || c.includes("tur") || c.includes("halakhah")) return "Mefarshim Shulchan Arukh";
+      if (c.includes("talmud") || c.includes("rishonim") || c.includes("acharonim")) return "Mefarshim Guémara";
+      if (c.includes("mishneh torah") || c.includes("rambam")) return "Rambam & Mefarshim";
+      if (c.includes("tanakh") || c.includes("midrash") || c.includes("kabbalah") || c.includes("mishnah")) return "Tanakh & Mefarshim";
+      return "Halakha & Moussar";
+    }
+
+    async function loadTorahBooksIndex() {
+      if (state.torahLibraryLoaded) {
+        renderTorahBooksList();
+        return;
+      }
+
+      renderTorahBooksList();
+
+      try {
+        const res = await fetchWithTimeout("https://www.sefaria.org/api/index/", 7500);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const indexData = await res.json();
+
+        const collected = [];
+        const seenTitles = new Set();
+        const walkNodes = (nodes, pathParts = []) => {
+          if (!Array.isArray(nodes)) return;
+          for (const node of nodes) {
+            const nextPath = node && node.category ? [...pathParts, node.category] : pathParts;
+            if (node && node.title && !node.contents && !seenTitles.has(node.title)) {
+              seenTitles.add(node.title);
+              collected.push({
+                title: node.title,
+                heTitle: node.heTitle || "",
+                category: mapSefariaCategoryToTab(nextPath.join(" "))
+              });
+            } else if (node && Array.isArray(node.contents)) {
+              walkNodes(node.contents, nextPath);
+            }
+          }
+        };
+        walkNodes(indexData);
+
+        if (collected.length > 0) {
+          mergeLibraryBooks(collected);
+          state.torahLibraryLoaded = true;
+          renderTorahBooksList();
+        }
+      } catch (err) {
+        console.warn("Catalogue Sefaria partiel ou indisponible :", err);
+      }
+    }
+
+    function renderTorahBooksList() {
+      const normalizeHebrewQuotes = (str) =>
+        String(str || "")
+          .toLowerCase()
+          .replace(/[״"]/g, '"')
+          .replace(/[׳']/g, "'")
+          .trim();
+
+      const q = normalizeHebrewQuotes(dom.torahSearchInput.value || "");
+      const activeFilter = state.selectedLibraryFilter || "Tous";
+
+      const matches = state.torahBooks.filter((b) => {
+        const matchesCat = activeFilter === "Tous" || b.category === activeFilter;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          normalizeHebrewQuotes(b.title).includes(q) ||
+          normalizeHebrewQuotes(b.heTitle || "").includes(q) ||
+          normalizeHebrewQuotes(b.category || "").includes(q)
+        );
+      });
+
+      if (matches.length === 0) {
+        dom.torahBooksGrid.innerHTML = `
+          <div style="font-size:0.85rem;color:var(--text-muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span>${activeFilter === "Livres Locaux" ? "Aucun livre local importé pour le moment." : "Aucun livre trouvé dans ce filtre."}</span>
+            <button type="button" id="triggerWebSearchFromEmptyBtn" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">
+              Chercher sur Sefaria, AlHaTorah, Torah-Box &amp; HebrewBooks
+            </button>
+          </div>
+        `;
+        const btn = document.getElementById("triggerWebSearchFromEmptyBtn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const targetPane = state.activeLibraryPane === 2 ? 2 : 1;
+            const searchVal = (dom.torahSearchInput.value || "").trim();
+            if (searchVal) {
+              if (targetPane === 2) dom.torahRefInput2.value = searchVal;
+              else dom.torahRefInput.value = searchVal;
+              loadTorahPassage(searchVal, 1, targetPane);
+            }
+          });
+        }
+        return;
+      }
+
+      dom.torahBooksGrid.innerHTML = matches
+        .slice(0, 220)
+        .map(
+          (book) => `
+          <button type="button" class="library-book-btn" data-book-ref="${escapeHtml(book.title)}">
+            <div>${escapeHtml(book.title)}${book.isLocal ? `<span class="local-badge">Local</span>` : ""}</div>
+            <div style="font-size:0.76rem;color:var(--text-muted);">${escapeHtml(book.heTitle || book.category || "")}</div>
+          </button>
+        `
+        )
+        .join("");
+
+      dom.torahBooksGrid.querySelectorAll(".library-book-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ref = btn.getAttribute("data-book-ref");
+          const targetPane = state.activeLibraryPane === 2 ? 2 : 1;
+
+          if (ref) {
+            if (targetPane === 2) {
+              dom.torahRefInput2.value = ref;
+              const ch2 = Math.max(1, Number(dom.torahChapterInput2.value || 1));
+              loadTorahPassage(ref, ch2, 2);
+            } else {
+              dom.torahRefInput.value = ref;
+              const ch1 = Math.max(1, Number(dom.torahChapterInput1.value || 1));
+              loadTorahPassage(ref, ch1, 1);
+            }
+          }
+        });
+      });
+    }
+
+    function extractSefariaLines(data) {
+      if (!data || typeof data !== "object") return { heLines: [], enLines: [] };
+
+      if (Array.isArray(data.versions)) {
+        const heLines = [];
+        const enLines = [];
+        for (const ver of data.versions) {
+          if (!ver || !ver.text) continue;
+          const flat = Array.isArray(ver.text) ? ver.text.flat(Infinity) : [ver.text];
+          const cleaned = flat.map(stripHtmlTags).filter(Boolean);
+          if (ver.language === "he" && heLines.length === 0) {
+            heLines.push(...cleaned);
+          } else if (ver.language === "en" && enLines.length === 0) {
+            enLines.push(...cleaned);
+          }
+        }
+        return { heLines, enLines };
+      }
+
+      const heLines = Array.isArray(data.he)
+        ? data.he.flat(Infinity).map(stripHtmlTags).filter(Boolean)
+        : [];
+      const enLines = Array.isArray(data.text)
+        ? data.text.flat(Infinity).map(stripHtmlTags).filter(Boolean)
+        : [];
+      return { heLines, enLines };
+    }
+
+    function isStrictTitleMatch(requestedTitle, foundTitle) {
+      const normalize = (s) =>
+        String(s || "")
+          .toLowerCase()
+          .replace(/,\s*\d+.*$/, "")
+          .replace(/\s+\d+[ab]?(?::\d+.*)?$/i, "")
+          .replace(/[^a-z0-9\u0590-\u05ff\s]/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+      const cleanReq = normalize(requestedTitle);
+      const cleanFound = normalize(foundTitle);
+      if (!cleanReq || !cleanFound) return false;
+
+      if (cleanFound === cleanReq) return true;
+
+      const onParts = cleanReq.split(" on ");
+      if (onParts.length === 2) {
+        const commentator = onParts[0].trim();
+        const baseWork = onParts[1].trim();
+        const commentatorWords = commentator.split(" ").filter((w) => w.length >= 3);
+        const hasCommentator =
+          commentatorWords.length > 0 &&
+          commentatorWords.every((w) => cleanFound.includes(w));
+        const hasBaseWork = cleanFound.includes(baseWork);
+        return hasCommentator && hasBaseWork;
+      }
+
+      if (cleanFound.includes(" on ") && !cleanReq.includes(" on ")) {
+        return false;
+      }
+
+      const reqWords = cleanReq.split(" ").filter((w) => w.length >= 3);
+      const foundWords = cleanFound.split(" ").filter((w) => w.length >= 3);
+      if (reqWords.length === 0 || foundWords.length === 0) {
+        return cleanFound === cleanReq;
+      }
+
+      const allReqInFound = reqWords.every((w) => cleanFound.includes(w));
+      const allFoundInReq = foundWords.every((w) => cleanReq.includes(w));
+      return allReqInFound && allFoundInReq;
+    }
+
+    async function tryAlHaTorahApi(bookTitle, chapterNum, readerBoxEl) {
+      const tanakhMap = {
+        genesis: "Bereshit",
+        bereshit: "Bereshit",
+        exodus: "Shemot",
+        shemot: "Shemot",
+        leviticus: "Vayikra",
+        vayikra: "Vayikra",
+        numbers: "Bamidbar",
+        bamidbar: "Bamidbar",
+        deuteronomy: "Devarim",
+        devarim: "Devarim",
+        psalms: "Tehillim",
+        tehillim: "Tehillim",
+        proverbs: "Mishlei",
+        mishlei: "Mishlei",
+        job: "Iyov",
+        "song of songs": "Shir_HaShirim",
+        ecclesiastes: "Kohelet",
+        esther: "Esther"
+      };
+
+      const cleanBase = bookTitle.replace(/^.+\s+on\s+/i, "").trim().toLowerCase();
+      const alBook = tanakhMap[cleanBase];
+      if (!alBook) return false;
+
+      const ch = Math.max(1, Number(chapterNum) || 1);
+      const endpoints = [
+        `https://mg.alhatorah.org/api/v1/text/${encodeURIComponent(alBook)}/${ch}`,
+        `https://alhatorah.org/api/v1/text/${encodeURIComponent(alBook)}/${ch}`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetchWithTimeout(url, 4500);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const verses = Array.isArray(data)
+            ? data
+            : (Array.isArray(data.verses) ? data.verses : (Array.isArray(data.text) ? data.text : []));
+          const lines = verses
+            .map((v) => stripHtmlTags(typeof v === "string" ? v : (v.he || v.text || v.content || "")))
+            .filter(Boolean);
+
+          if (lines.length > 0) {
+            readerBoxEl.innerHTML = `
+              <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+                ${escapeHtml(bookTitle)} — Chapitre ${ch} <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(AlHaTorah API)</span>
+              </div>
+              <div dir="rtl" style="display:flex;flex-direction:column;gap:8px;">
+                ${lines.map((line, idx) => `<p><strong>${idx + 1}.</strong> ${escapeHtml(line)}</p>`).join("")}
+              </div>
+            `;
+            return true;
+          }
+        } catch {
+          // Poursuite vers API suivante
+        }
+      }
+      return false;
+    }
+
+    async function tryChaverOpenTorahApi(bookTitle, chapterNum, readerBoxEl) {
+      const cleanBase = bookTitle.replace(/^.+\s+on\s+/i, "").trim();
+      const ch = Math.max(1, Number(chapterNum) || 1);
+      const endpoints = [
+        `https://chaver.com/torah-weave/api/text/${encodeURIComponent(cleanBase)}/${ch}`,
+        `https://chaver.com/torah-weave/api/${encodeURIComponent(cleanBase)}/${ch}`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetchWithTimeout(url, 4500);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : (Array.isArray(data.verses) ? data.verses : []);
+          const lines = items
+            .map((v) => stripHtmlTags(typeof v === "string" ? v : (v.he || v.hebrew || v.text || v.english || "")))
+            .filter(Boolean);
+
+          if (lines.length > 0) {
+            const isHe = /[\u0590-\u05ff]/.test(lines[0]);
+            readerBoxEl.innerHTML = `
+              <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+                ${escapeHtml(cleanBase)} ${ch} <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(Chaver Open Torah API)</span>
+              </div>
+              <div dir="${isHe ? "rtl" : "ltr"}" style="display:flex;flex-direction:column;gap:8px;">
+                ${lines.map((line, idx) => `<p><strong>${idx + 1}.</strong> ${escapeHtml(line)}</p>`).join("")}
+              </div>
+            `;
+            return true;
+          }
+        } catch {
+          // Poursuite
+        }
+      }
+      return false;
+    }
+
+    async function searchTorahBoxApi(queryStr) {
+      const cleanQuery = String(queryStr || "").replace(/—.+$/, "").trim();
+      if (!cleanQuery) return [];
+      const results = [];
+
+      const endpoints = [
+        `https://www.torah-box.com/wp-json/wp/v2/posts?search=${encodeURIComponent(cleanQuery)}&per_page=5`,
+        `https://torah-box.com/api/search?q=${encodeURIComponent(cleanQuery)}`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetchWithTimeout(url, 4500);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
+          for (const item of list) {
+            const title = stripHtmlTags(item.title && item.title.rendered ? item.title.rendered : (item.title || ""));
+            const link = item.link || item.url || "";
+            const excerpt = stripHtmlTags(item.excerpt && item.excerpt.rendered ? item.excerpt.rendered : (item.description || ""));
+            if (title && link) {
+              results.push({ title, link, excerpt });
+            }
+          }
+          if (results.length > 0) break;
+        } catch {
+          // Poursuite
+        }
+      }
+
+      return results;
+    }
+
+    async function searchHebrewBooksAndPdfPlatforms(bookTitle, hebrewTitle = "", pageNum = 1) {
+      const results = [];
+      const seenIds = new Set();
+      const targetPage = Math.max(1, Number(pageNum) || 1);
+
+      const cleanHe = String(hebrewTitle || "").replace(/—.+$/, "").replace(/\(.*\)/g, "").trim();
+      const cleanEn = String(bookTitle || "")
+        .replace(/\s+on\s+.+$/i, "")
+        .replace(/—.+$/, "")
+        .replace(/\b(Djerba|Tunis|R\.\s*Yitzchak\s*Tayeb)\b/gi, "")
+        .trim();
+
+      const combinedCheck = `${cleanEn} ${cleanHe}`.toLowerCase();
+
+      for (const entry of KNOWN_HEBREWBOOKS_VOLUMES) {
+        if (entry.keywords.some((kw) => combinedCheck.includes(kw.toLowerCase()))) {
+          for (const vol of entry.volumes) {
+            const key = `hb_${vol.hbId}`;
+            if (seenIds.has(key)) continue;
+            seenIds.add(key);
+            results.push({
+              platform: "HebrewBooks PDF",
+              title: vol.title,
+              identifier: vol.hbId,
+              embedUrl: `https://beta.hebrewbooks.org/pdfpager.aspx?req=${encodeURIComponent(vol.hbId)}&pgnum=${targetPage}`,
+              pdfUrl: `https://download.hebrewbooks.org/downloadhandler.ashx?req=${encodeURIComponent(vol.hbId)}`,
+              viewUrl: `https://hebrewbooks.org/${encodeURIComponent(vol.hbId)}`
+            });
+          }
+        }
+      }
+
+      const extraSpellings = [];
+      if (/brit kehouna|brit kehuna|ברית כהונה/i.test(combinedCheck)) {
+        extraSpellings.push("ברית כהונה", "Brit Kehuna", "Brit Kehunah", "Brit Kehouna", "hebrewbooks-37388");
+      }
+      if (/shoel venishal|שואל ונשאל/i.test(combinedCheck)) {
+        extraSpellings.push("שואל ונשאל", "Shoel Venishal", "hebrewbooks-1455");
+      }
+      if (/zera david|זרע דוד/i.test(combinedCheck)) {
+        extraSpellings.push("זרע דוד", "Zera David");
+      }
+      if (/choulhan gavoha|shulchan gavoah|שולחן גבוה/i.test(combinedCheck)) {
+        extraSpellings.push("שולחן גבוה", "Shulchan Gavoah");
+      }
+
+      const searchTerms = [cleanHe, cleanEn, ...extraSpellings].filter(Boolean);
+
+      for (const term of [...new Set(searchTerms)]) {
+        try {
+          const iaUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(term)}&fl[]=identifier,title,creator,subject,description&rows=12&page=1&output=json`;
+          const res = await fetchWithTimeout(iaUrl, 5500);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const docs = json && json.response && Array.isArray(json.response.docs)
+            ? json.response.docs
+            : [];
+
+          for (const doc of docs) {
+            const docTitle = Array.isArray(doc.title) ? doc.title[0] : String(doc.title || "");
+            const id = doc.identifier;
+            if (!docTitle || !id || seenIds.has(id)) continue;
+
+            const fullMeta = [
+              docTitle,
+              Array.isArray(doc.creator) ? doc.creator.join(" ") : (doc.creator || ""),
+              Array.isArray(doc.subject) ? doc.subject.join(" ") : (doc.subject || ""),
+              Array.isArray(doc.description) ? doc.description.join(" ") : (doc.description || ""),
+              id
+            ]
+              .join(" ")
+              .toLowerCase()
+              .replace(/ou/g, "u");
+
+            const termTokens = term
+              .toLowerCase()
+              .replace(/ou/g, "u")
+              .split(/\s+/)
+              .filter((w) => w.length >= 2);
+            if (!termTokens.some((tok) => fullMeta.includes(tok))) continue;
+
+            seenIds.add(id);
+            results.push({
+              platform: "HebrewBooks / Internet Archive PDF",
+              title: docTitle,
+              identifier: id,
+              embedUrl: `https://archive.org/embed/${encodeURIComponent(id)}?ui=embed#page/${targetPage}`,
+              pdfUrl: `https://archive.org/download/${encodeURIComponent(id)}/${encodeURIComponent(id)}.pdf`,
+              viewUrl: `https://archive.org/details/${encodeURIComponent(id)}`
+            });
+          }
+        } catch {
+          // Poursuite
+        }
+        if (results.length >= 8) break;
+      }
+
+      if (results.length === 0) {
+        try {
+          const olUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(cleanEn || cleanHe)}&limit=8`;
+          const olRes = await fetchWithTimeout(olUrl, 5000);
+          if (olRes.ok) {
+            const olJson = await olRes.json();
+            const docs = Array.isArray(olJson.docs) ? olJson.docs : [];
+            for (const doc of docs) {
+              if (!doc || !doc.title) continue;
+              if (doc.ia && Array.isArray(doc.ia) && doc.ia[0]) {
+                const iaId = doc.ia[0];
+                if (seenIds.has(iaId)) continue;
+                seenIds.add(iaId);
+                results.push({
+                  platform: "Open Library / PDF",
+                  title: String(doc.title),
+                  identifier: iaId,
+                  embedUrl: `https://archive.org/embed/${encodeURIComponent(iaId)}?ui=embed#page/${targetPage}`,
+                  pdfUrl: `https://archive.org/download/${encodeURIComponent(iaId)}/${encodeURIComponent(iaId)}.pdf`,
+                  viewUrl: doc.key ? `https://openlibrary.org${doc.key}` : `https://archive.org/details/${encodeURIComponent(iaId)}`
+                });
+              }
+            }
+          }
+        } catch {
+          // Poursuite
+        }
+      }
+
+      return results;
+    }
+
+    function renderInlinePdfResults(readerBoxEl, pdfMatches, torahBoxMatches, activePage, paneIndex) {
+      const firstPdf = pdfMatches[0] || null;
+      const viewerId = `inlinePdfViewer_${paneIndex}_${Date.now()}`;
+      const selectorId = `inlinePdfSelect_${paneIndex}_${Date.now()}`;
+      const dlBtnId = `inlinePdfDl_${paneIndex}_${Date.now()}`;
+      const extBtnId = `inlinePdfExt_${paneIndex}_${Date.now()}`;
+
+      readerBoxEl.innerHTML = `
+        ${
+          firstPdf
+            ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div style="font-weight:700;font-size:0.86rem;color:var(--accent-primary);">
+                📖 ${escapeHtml(firstPdf.title)} (Page ${activePage})
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                ${
+                  pdfMatches.length > 1
+                    ? `<select id="${selectorId}" class="form-control" style="padding:4px 8px;font-size:0.78rem;max-width:220px;">
+                        ${pdfMatches
+                          .map(
+                            (item, idx) =>
+                              `<option value="${idx}">${escapeHtml(item.title)}</option>`
+                          )
+                          .join("")}
+                      </select>`
+                    : ""
+                }
+                <a id="${extBtnId}" href="${escapeHtml(firstPdf.viewUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">
+                  Ouvrir ↗
+                </a>
+                <a id="${dlBtnId}" href="${escapeHtml(firstPdf.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:5px 10px;font-size:0.78rem;">
+                  PDF ↗
+                </a>
+              </div>
+            </div>
+            <div style="width:100%;height:380px;border-radius:10px;overflow:hidden;border:1px solid var(--glass-border);background:#111827;margin-bottom:10px;">
+              <iframe
+                id="${viewerId}"
+                src="${escapeHtml(firstPdf.embedUrl)}"
+                style="width:100%;height:100%;border:none;"
+                allowfullscreen
+                loading="lazy"
+                title="${escapeHtml(firstPdf.title)}"
+              ></iframe>
+            </div>
+          `
+            : ""
+        }
+        ${
+          torahBoxMatches.length > 0
+            ? `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${torahBoxMatches
+                .map(
+                  (tb) => `
+                  <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-weight:600;font-size:0.86rem;">${escapeHtml(tb.title)}</div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);">Torah-Box API</div>
+                    </div>
+                    <a href="${escapeHtml(tb.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">
+                      Lire sur Torah-Box ↗
+                    </a>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          `
+            : ""
+        }
+      `;
+
+      if (firstPdf && pdfMatches.length > 1) {
+        const selectEl = document.getElementById(selectorId);
+        const iframeEl = document.getElementById(viewerId);
+        const dlLinkEl = document.getElementById(dlBtnId);
+        const extLinkEl = document.getElementById(extBtnId);
+        if (selectEl && iframeEl) {
+          selectEl.addEventListener("change", () => {
+            const chosen = pdfMatches[Number(selectEl.value)] || firstPdf;
+            iframeEl.src = chosen.embedUrl;
+            if (dlLinkEl) dlLinkEl.href = chosen.pdfUrl;
+            if (extLinkEl) extLinkEl.href = chosen.viewUrl;
+          });
+        }
+      }
+    }
+
+    async function loadPdfOnlyForPane(paneIndex = 1) {
+      const isPane2 = paneIndex === 2;
+      const refInputEl = isPane2 ? dom.torahRefInput2 : dom.torahRefInput;
+      const chapterInputEl = isPane2 ? dom.torahChapterInput2 : dom.torahChapterInput1;
+      const readerBoxEl = isPane2 ? dom.torahReaderBox2 : dom.torahReaderBox;
+
+      const rawBookOrRef = (refInputEl.value || dom.torahSearchInput.value || "").trim();
+      if (!rawBookOrRef) return;
+
+      const activePage = Math.max(1, Number(chapterInputEl.value || 1));
+
+      const localMatch = state.localBooksMap.get(rawBookOrRef.toLowerCase());
+      if (localMatch) {
+        await renderLocalBookInReader(localMatch, activePage, readerBoxEl);
+        return;
+      }
+
+      const matchedCatalogEntry = state.torahBooks.find(
+        (b) => b.title.toLowerCase() === rawBookOrRef.toLowerCase()
+      );
+      const hebrewBookTitle = matchedCatalogEntry ? matchedCatalogEntry.heTitle : "";
+
+      readerBoxEl.innerHTML = `<p style="color:var(--text-muted);">Chargement du lecteur PDF pour <strong>${escapeHtml(rawBookOrRef)}</strong> (Page ${activePage})...</p>`;
+
+      const pdfMatches = await searchHebrewBooksAndPdfPlatforms(rawBookOrRef, hebrewBookTitle, activePage);
+      if (pdfMatches.length > 0) {
+        renderInlinePdfResults(readerBoxEl, pdfMatches, [], activePage, paneIndex);
+      } else {
+        renderBookNotFoundWithAlertForm(readerBoxEl, rawBookOrRef, hebrewBookTitle, paneIndex);
+      }
+    }
+
+    async function trySefariaSearchWrapper(searchQuery, readerBoxEl, displayTitle) {
+      try {
+        const res = await fetchWithTimeout(
+          `https://www.sefaria.org/api/search-wrapper?q=${encodeURIComponent(searchQuery)}&type=text&size=15`,
+          5500
+        );
+        if (!res.ok) return false;
+        const json = await res.json();
+        const hits = json && json.hits && Array.isArray(json.hits.hits) ? json.hits.hits : [];
+        if (hits.length === 0) return false;
+
+        const firstHit = hits[0]._source || {};
+        const hitRef = firstHit.ref || firstHit.heRef || searchQuery;
+        const lines = hits
+          .map((h) => {
+            const src = h._source || {};
+            const refLabel = src.heRef || src.ref || "";
+            const body = stripHtmlTags(
+              (h.highlight && (h.highlight.naive_lemmatizer || h.highlight.exact || []).join(" ... ")) ||
+              src.he ||
+              src.en ||
+              ""
+            );
+            return body ? { refLabel, body, isHe: /[\u0590-\u05ff]/.test(body) } : null;
+          })
+          .filter(Boolean);
+
+        if (lines.length === 0) return false;
+
+        const dir = lines[0].isHe ? "rtl" : "ltr";
+        readerBoxEl.innerHTML = `
+          <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+            ${escapeHtml(displayTitle || hitRef)} <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(Sefaria Search API)</span>
+          </div>
+          <div dir="${dir}" style="display:flex;flex-direction:column;gap:10px;">
+            ${lines
+              .map((item, idx) => `<p><strong>${idx + 1}. [${escapeHtml(item.refLabel)}]</strong> ${escapeHtml(item.body)}</p>`)
+              .join("")}
+          </div>
+        `;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function loadTorahPassage(rawRef, chapterOverride = null, paneIndex = 1) {
+      const isPane2 = paneIndex === 2;
+      const refInputEl = isPane2 ? dom.torahRefInput2 : dom.torahRefInput;
+      const chapterInputEl = isPane2 ? dom.torahChapterInput2 : dom.torahChapterInput1;
+      const readerBoxEl = isPane2 ? dom.torahReaderBox2 : dom.torahReaderBox;
+
+      const initialRef = (rawRef || refInputEl.value || "").trim();
+      const searchTerm = (dom.torahSearchInput.value || "").trim();
+      const rawBookOrRef = initialRef || searchTerm;
+      if (!rawBookOrRef) return;
+
+      const activeChapter = chapterOverride !== null
+        ? Math.max(1, Number(chapterOverride) || 1)
+        : Math.max(1, Number(chapterInputEl.value || 1));
+      chapterInputEl.value = String(activeChapter);
+
+      // 0. Vérifier si c'est un livre local ajouté depuis l'appareil
+      const localEntry = state.localBooksMap.get(rawBookOrRef.toLowerCase());
+      if (localEntry) {
+        await renderLocalBookInReader(localEntry, activeChapter, readerBoxEl);
+        return;
+      }
+
+      const queryText = buildReferenceWithChapter(rawBookOrRef, activeChapter);
+
+      const baseBook = queryText
+        .replace(/HaChayim/gi, "HaChaim")
+        .replace(/,\s*\d+.*$/, "")
+        .replace(/\s+\d+[ab]?$/i, "")
+        .trim();
+
+      const matchedCatalogEntry = state.torahBooks.find(
+        (b) =>
+          b.title.toLowerCase() === baseBook.toLowerCase() ||
+          (b.heTitle && b.heTitle.replace(/[״"]/g, '"') === baseBook.replace(/[״"]/g, '"'))
+      );
+      const resolvedBaseBook = matchedCatalogEntry ? matchedCatalogEntry.title : baseBook;
+      const hebrewBookTitle = matchedCatalogEntry ? matchedCatalogEntry.heTitle : "";
+
+      readerBoxEl.innerHTML = `<p style="color:var(--text-muted);">Interrogation des APIs pour <strong>${escapeHtml(resolvedBaseBook)}</strong> (Sefaria, AlHaTorah, Chaver, Torah-Box, Wikisource &amp; HebrewBooks PDF)...</p>`;
+
+      const talmudDaf = activeChapter === 1 ? 2 : activeChapter;
+      const bookAliases = expandBookAliases(resolvedBaseBook);
+
+      const candidates = [queryText];
+      for (const alias of bookAliases) {
+        candidates.push(
+          `${alias} ${talmudDaf}a`,
+          `${alias} ${talmudDaf}b`,
+          `${alias} ${talmudDaf}a:1`,
+          `${alias}, ${activeChapter}:1`,
+          `${alias}, ${activeChapter}`,
+          `${alias} ${activeChapter}`,
+          alias
+        );
+      }
+
+      // 1. Sefaria Name & Index API
+      for (const alias of bookAliases.slice(0, 3)) {
+        try {
+          const nameRes = await fetchWithTimeout(`https://www.sefaria.org/api/name/${encodeURIComponent(alias)}`, 4500);
+          if (nameRes.ok) {
+            const nameJson = await nameRes.json();
+            if (nameJson && Array.isArray(nameJson.completions)) {
+              for (const comp of nameJson.completions.slice(0, 6)) {
+                const titleCandidate = typeof comp === "string" ? comp : (comp.title || comp.key || "");
+                if (titleCandidate && isStrictTitleMatch(alias, titleCandidate)) {
+                  candidates.unshift(
+                    `${titleCandidate} ${talmudDaf}a`,
+                    `${titleCandidate} ${talmudDaf}b`,
+                    `${titleCandidate}, ${activeChapter}:1`,
+                    `${titleCandidate}, ${activeChapter}`,
+                    titleCandidate
+                  );
+                }
+              }
+            }
+          }
+        } catch {
+          // Poursuite
+        }
+
+        try {
+          const idxRes = await fetchWithTimeout(`https://www.sefaria.org/api/v2/raw/index/${encodeURIComponent(alias)}`, 4500);
+          if (idxRes.ok) {
+            const idxJson = await idxRes.json();
+            const canonicalTitle = idxJson && idxJson.title ? idxJson.title : "";
+            if (canonicalTitle && isStrictTitleMatch(alias, canonicalTitle)) {
+              const firstSection = idxJson && Array.isArray(idxJson.first_section_ref)
+                ? idxJson.first_section_ref[0]
+                : (typeof idxJson.first_section_ref === "string" ? idxJson.first_section_ref : "");
+              if (firstSection && activeChapter === 1) {
+                candidates.unshift(firstSection);
+              }
+              candidates.unshift(
+                `${canonicalTitle} ${talmudDaf}a`,
+                `${canonicalTitle}, ${activeChapter}:1`,
+                `${canonicalTitle}, ${activeChapter}`
+              );
+            }
+          }
+        } catch {
+          // Poursuite
+        }
+      }
+
+      const uniqueCandidates = [...new Set(candidates.filter(Boolean))];
+
+      // 2. Sefaria Texts API (v3 & v2)
+      for (const candidate of uniqueCandidates) {
+        const encoded = encodeURIComponent(candidate);
+        const endpoints = [
+          `https://www.sefaria.org/api/v3/texts/${encoded}?version=primary`,
+          `https://www.sefaria.org/api/texts/${encoded}?context=0`
+        ];
+
+        for (const endpoint of endpoints) {
+          try {
+            const res = await fetchWithTimeout(endpoint, 5000);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.error) continue;
+
+            const foundRefTitle = data.ref || data.indexTitle || data.book || candidate;
+            const matchesAnyAlias = bookAliases.some((al) => isStrictTitleMatch(al, foundRefTitle));
+            if (!matchesAnyAlias) continue;
+
+            const { heLines, enLines } = extractSefariaLines(data);
+            const activeLines = heLines.length > 0 ? heLines : enLines;
+
+            if (activeLines.length > 0) {
+              const isHebrew = heLines.length > 0;
+              const dir = isHebrew ? "rtl" : "ltr";
+              const displayRef = data.ref || data.heRef || candidate;
+              readerBoxEl.innerHTML = `
+                <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+                  ${escapeHtml(displayRef)} <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(Sefaria API)</span>
+                </div>
+                <div dir="${dir}" style="display:flex;flex-direction:column;gap:8px;">
+                  ${activeLines
+                    .slice(0, 80)
+                    .map((line, idx) => `<p><strong>${idx + 1}.</strong> ${escapeHtml(line)}</p>`)
+                    .join("")}
+                </div>
+              `;
+              return;
+            }
+          } catch {
+            // Endpoint suivant
+          }
+        }
+      }
+
+      // 3. Sefaria Links API (Mefarshim rattachés au Daf)
+      const loadedFromLinks = await trySefariaLinksFallback(resolvedBaseBook, talmudDaf, readerBoxEl);
+      if (loadedFromLinks) return;
+
+      // 4. AlHaTorah API (Mikraot Gedolot & Tanakh)
+      const loadedFromAlHaTorah = await tryAlHaTorahApi(resolvedBaseBook, activeChapter, readerBoxEl);
+      if (loadedFromAlHaTorah) return;
+
+      // 5. Chaver Open Torah API
+      const loadedFromChaver = await tryChaverOpenTorahApi(resolvedBaseBook, activeChapter, readerBoxEl);
+      if (loadedFromChaver) return;
+
+      // 6. Sefaria Search Wrapper API
+      const searchQuerySefaria = hebrewBookTitle ? hebrewBookTitle.replace(/—.+$/, "").trim() : resolvedBaseBook;
+      const loadedFromSefariaSearch = await trySefariaSearchWrapper(searchQuerySefaria, readerBoxEl, resolvedBaseBook);
+      if (loadedFromSefariaSearch) return;
+
+      // 7. Wikisource API (hébreu, français, anglais)
+      const wikisourceHosts = [
+        { host: "he.wikisource.org", label: "Wikisource (hébreu)", dir: "rtl" },
+        { host: "fr.wikisource.org", label: "Wikisource (français)", dir: "ltr" },
+        { host: "en.wikisource.org", label: "Wikisource (anglais)", dir: "ltr" }
+      ];
+      const wsQueries = [
+        hebrewBookTitle ? hebrewBookTitle.replace(/—.+$/, "").trim() : "",
+        ...bookAliases
+      ].filter(Boolean);
+
+      for (const src of wikisourceHosts) {
+        for (const sq of wsQueries) {
+          try {
+            const searchUrl = `https://${src.host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(sq)}&srlimit=5&format=json&origin=*`;
+            const searchRes = await fetchWithTimeout(searchUrl, 4500);
+            if (!searchRes.ok) continue;
+            const searchJson = await searchRes.json();
+            const hits = searchJson && searchJson.query && Array.isArray(searchJson.query.search)
+              ? searchJson.query.search
+              : [];
+
+            const strictHit = hits.find((h) => h && h.title && isStrictTitleMatch(sq, h.title));
+            if (!strictHit) continue;
+
+            const extractUrl = `https://${src.host}/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=plain&titles=${encodeURIComponent(strictHit.title)}&format=json&origin=*`;
+            const extractRes = await fetchWithTimeout(extractUrl, 4500);
+            if (!extractRes.ok) continue;
+            const extractJson = await extractRes.json();
+            const pages = extractJson && extractJson.query && extractJson.query.pages
+              ? Object.values(extractJson.query.pages)
+              : [];
+            const page = pages[0];
+            const plainText = page && typeof page.extract === "string" ? page.extract.trim() : "";
+
+            if (plainText.length > 40) {
+              const paragraphs = plainText
+                .split(/\n+/)
+                .map((p) => p.trim())
+                .filter(Boolean)
+                .slice(0, 50);
+
+              readerBoxEl.innerHTML = `
+                <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+                  ${escapeHtml(strictHit.title)} <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(${escapeHtml(src.label)})</span>
+                </div>
+                <div dir="${src.dir}" style="display:flex;flex-direction:column;gap:8px;">
+                  ${paragraphs.map((line, idx) => `<p><strong>${idx + 1}.</strong> ${escapeHtml(line)}</p>`).join("")}
+                </div>
+              `;
+              return;
+            }
+          } catch {
+            // Source suivante
+          }
+        }
+      }
+
+      // 8. Recherche simultanée sur HebrewBooks PDF, Internet Archive, Open Library & Torah-Box API
+      readerBoxEl.innerHTML = `<p style="color:var(--text-muted);">Chargement du PDF intégré et des ressources de <strong>${escapeHtml(resolvedBaseBook)}</strong>...</p>`;
+
+      const [pdfMatches, torahBoxMatches] = await Promise.all([
+        searchHebrewBooksAndPdfPlatforms(resolvedBaseBook, hebrewBookTitle, activeChapter),
+        searchTorahBoxApi(resolvedBaseBook)
+      ]);
+
+      if (pdfMatches.length > 0 || torahBoxMatches.length > 0) {
+        renderInlinePdfResults(readerBoxEl, pdfMatches, torahBoxMatches, activeChapter, paneIndex);
+        return;
+      }
+
+      // 9. Introuvable partout : "Pas trouvé" + liens directs vers les portails + alerte de mise en ligne
+      renderBookNotFoundWithAlertForm(readerBoxEl, resolvedBaseBook, hebrewBookTitle, paneIndex);
+    }
+
+    function renderBookNotFoundWithAlertForm(readerBoxEl, bookTitle, hebrewTitle, paneIndex) {
+      const formId = `alertBookForm_${paneIndex}_${Date.now()}`;
+      const inputId = `alertContactInput_${paneIndex}_${Date.now()}`;
+      const fbId = `alertFeedback_${paneIndex}_${Date.now()}`;
+      const queryParam = encodeURIComponent((hebrewTitle || bookTitle).replace(/—.+$/, "").trim());
+
+      readerBoxEl.innerHTML = `
+        <div style="padding:14px;border-radius:12px;background:var(--error-bg);border:1px solid rgba(239,68,68,0.35);margin-bottom:12px;">
+          <div style="font-weight:700;color:var(--error-text);margin-bottom:4px;">
+            Pas trouvé : « ${escapeHtml(bookTitle)} »
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:10px;">
+            Aucune API (Sefaria, AlHaTorah, Chaver, Torah-Box, Wikisource, HebrewBooks, Open Library) n'a retourné ce livre en accès libre direct. Vérifier sur les portails externes ou importer votre fichier local :
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="https://hebrewbooks.org/home.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">HebrewBooks ↗</a>
+            <a href="https://www.torah-box.com/recherche?q=${queryParam}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">Torah-Box ↗</a>
+            <a href="https://alhatorah.org/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">AlHaTorah ↗</a>
+            <a href="https://catalog.hathitrust.org/Search/Home?lookfor=${queryParam}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:0.78rem;">HathiTrust ↗</a>
+          </div>
+        </div>
+        <div style="padding:14px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--glass-border);">
+          <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">
+            Souhaitez-vous être informé quand le livre sera en ligne ?
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
+            Laissez votre e-mail ou téléphone pour recevoir une alerte dès son ajout :
+          </p>
+          <div id="${fbId}" class="feedback-msg"></div>
+          <form id="${formId}" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="${inputId}" class="form-control" style="flex:1;min-width:170px;" placeholder="Votre e-mail ou téléphone" required />
+            <button type="submit" class="btn btn-primary" style="padding:8px 14px;font-size:0.84rem;">
+              M'informer
+            </button>
+          </form>
+        </div>
+      `;
+
+      const formEl = document.getElementById(formId);
+      const inputEl = document.getElementById(inputId);
+      const fbEl = document.getElementById(fbId);
+
+      if (formEl && inputEl && fbEl) {
+        formEl.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const contact = inputEl.value.trim();
+          if (contact.length < 3) {
+            showFeedback(fbEl, "Veuillez saisir un e-mail ou numéro valide.", "error");
+            return;
+          }
+
+          try {
+            const savedAlerts = JSON.parse(localStorage.getItem("koltv_book_alerts") || "[]");
+            savedAlerts.push({
+              book: bookTitle,
+              hebrewTitle,
+              contact,
+              createdAt: new Date().toISOString()
+            });
+            localStorage.setItem("koltv_book_alerts", JSON.stringify(savedAlerts));
+
+            if (supabaseClient && state.videos[0] && !state.videos[0].is_local) {
+              await supabaseClient.from("comments").insert([
+                {
+                  video_id: state.videos[0].id,
+                  author_name: `Alerte Livre (${contact})`,
+                  content: `Demande de mise en ligne du livre : ${bookTitle} ${hebrewTitle ? `(${hebrewTitle})` : ""}`
+                }
+              ]);
+            }
+          } catch {
+            // Sauvegarde locale déjà effectuée
+          }
+
+          inputEl.value = "";
+          showFeedback(
+            fbEl,
+            `Votre demande est enregistrée. Vous serez informé dès que « ${bookTitle} » sera mis en ligne.`,
+            "success"
+          );
+        });
+      }
+    }
+
+    async function loadParashaFromHebcal() {
+      const targetBox = state.activeLibraryPane === 2 ? dom.torahReaderBox2 : dom.torahReaderBox;
+      const targetPane = state.activeLibraryPane === 2 ? 2 : 1;
+      targetBox.innerHTML = `<p style="color:var(--text-muted);">Chargement de la Paracha de la semaine via Hebcal &amp; Torah-Box...</p>`;
+      try {
+        const res = await fetchWithTimeout("https://www.hebcal.com/hebcal?cfg=json&v=1&s=on&leyning=on");
+        if (!res.ok) throw new Error("Hebcal HTTP " + res.status);
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        const parashaItem = items.find((it) => it && typeof it.title === "string" && it.title.startsWith("Parashat "));
+
+        if (!parashaItem) {
+          throw new Error("Aucune Paracha trouvée dans Hebcal");
+        }
+
+        const torahRange = parashaItem.leyning && parashaItem.leyning.torah ? parashaItem.leyning.torah : "";
+        const haftarahRange = parashaItem.leyning && parashaItem.leyning.haftarah ? parashaItem.leyning.haftarah : "";
+        const parashaNameOnly = parashaItem.title.replace(/^Parashat\s+/i, "").trim();
+
+        targetBox.innerHTML = `
+          <div style="font-weight:700;margin-bottom:8px;color:var(--accent-primary);">
+            ${escapeHtml(parashaItem.title)} ${parashaItem.hebrew ? `&bull; ${escapeHtml(parashaItem.hebrew)}` : ""}
+            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(Hebcal API)</span>
+          </div>
+          <p><strong>Lecture de la Torah :</strong> ${escapeHtml(torahRange || "Voir calendrier")}</p>
+          ${haftarahRange ? `<p style="margin-top:6px;"><strong>Haftara :</strong> ${escapeHtml(haftarahRange)}</p>` : ""}
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            ${torahRange ? `<button type="button" id="readParashaTextBtn_${targetPane}" class="btn btn-primary" style="padding:6px 12px;font-size:0.82rem;">Lire le texte (${escapeHtml(torahRange.split("-")[0].trim())})</button>` : ""}
+            <a href="https://www.torah-box.com/paracha/${encodeURIComponent(parashaNameOnly.toLowerCase())}/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:6px 12px;font-size:0.82rem;">Cours Torah-Box ↗</a>
+            <a href="https://mg.alhatorah.org/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:6px 12px;font-size:0.82rem;">Mikraot Gedolot AlHaTorah ↗</a>
+          </div>
+        `;
+
+        const readBtn = document.getElementById(`readParashaTextBtn_${targetPane}`);
+        if (readBtn && torahRange) {
+          const firstRef = torahRange.split("-")[0].trim();
+          readBtn.addEventListener("click", () => {
+            if (targetPane === 2) {
+              dom.torahRefInput2.value = firstRef;
+            } else {
+              dom.torahRefInput.value = firstRef;
+            }
+            loadTorahPassage(firstRef, null, targetPane);
+          });
+        }
+      } catch (err) {
+        console.error("Erreur Hebcal API :", err);
+        targetBox.innerHTML = `<p style="color:var(--error-text);">Impossible de charger la Paracha via Hebcal (${escapeHtml(err.message || "erreur")}).</p>`;
+      }
+    }
+
+    function buildReferenceWithChapter(rawInput, chapterValue) {
+      const cleanInput = String(rawInput || "").trim();
+      const ch = Number(chapterValue);
+      if (!cleanInput) return "";
+      if (!Number.isFinite(ch) || ch < 1) return cleanInput;
+
+      const hasExplicitRef = /,\s*\d+/.test(cleanInput) || /\s+\d+[ab]?$/i.test(cleanInput);
+      if (hasExplicitRef) {
+        return cleanInput.replace(/(\s+\d+[ab]?$|,\s*\d+.*)$/i, `, ${Math.floor(ch)}`);
+      }
+      return `${cleanInput}, ${Math.floor(ch)}`;
+    }
+
+    function expandBookAliases(baseBook) {
+      const aliases = [baseBook];
+
+      const commentaryMap = [
+        { pattern: /^Maharsha on (.+)$/i, templates: ["Chiddushei Halachot on $1", "Chiddushei Aggadot on $1", "Maharsha on $1"] },
+        { pattern: /^Ramban on (.+)$/i, templates: ["Chiddushei HaRamban on $1", "Ramban on $1"] },
+        { pattern: /^Rashba on (.+)$/i, templates: ["Chiddushei HaRashba on $1", "Rashba on $1"] },
+        { pattern: /^Ritva on (.+)$/i, templates: ["Chiddushei HaRitva on $1", "Ritva on $1"] },
+        { pattern: /^Ran on (.+)$/i, templates: ["Chiddushei HaRan on $1", "Ran on $1"] },
+        { pattern: /^Meiri on (.+)$/i, templates: ["Beit HaBechirah on $1", "Meiri on $1"] },
+        { pattern: /^Rosh on (.+)$/i, templates: ["Piskei HaRosh on $1", "Rosh on $1"] },
+        { pattern: /^Maharam on (.+)$/i, templates: ["Chiddushei Maharam on $1", "Maharam on $1"] },
+        { pattern: /^Maharam Shif on (.+)$/i, templates: ["Chiddushei Maharam Shif on $1", "Maharam Shif on $1"] },
+        { pattern: /^Rashash on (.+)$/i, templates: ["Chiddushei HaRashash on $1", "Rashash on $1"] },
+        { pattern: /^Pnei Yehoshua on (.+)$/i, templates: ["Pnei Yehoshua on $1"] },
+        { pattern: /^Sfat Emet on (.+)$/i, templates: ["Sfat Emet on $1"] }
+      ];
+
+      for (const entry of commentaryMap) {
+        const match = baseBook.match(entry.pattern);
+        if (match && match[1]) {
+          const tractate = match[1].trim();
+          for (const tpl of entry.templates) {
+            aliases.push(tpl.replace("$1", tractate));
+          }
+        }
+      }
+
+      return [...new Set(aliases)];
+    }
+
+    async function trySefariaLinksFallback(baseBook, talmudDaf, readerBoxEl) {
+      const onMatch = baseBook.match(/^(.+?)\s+on\s+(.+)$/i);
+      if (!onMatch) return false;
+
+      const commentatorRaw = onMatch[1].trim().toLowerCase();
+      const tractateName = onMatch[2].trim();
+      const commentatorKeywords = [commentatorRaw];
+
+      if (commentatorRaw.includes("maharsha")) {
+        commentatorKeywords.push("chiddushei halachot", "chiddushei aggadot", "מהרש");
+      } else if (commentatorRaw.includes("meiri")) {
+        commentatorKeywords.push("beit habechirah", "מאירי");
+      } else if (commentatorRaw.includes("rosh")) {
+        commentatorKeywords.push("piskei harosh", "רא\"ש", "רא״ש");
+      } else if (commentatorRaw.includes("ramban")) {
+        commentatorKeywords.push("chiddushei haramban", "רמב\"ן", "רמב״ן");
+      } else if (commentatorRaw.includes("rashba")) {
+        commentatorKeywords.push("chiddushei harashba", "רשב\"א", "רשב״א");
+      } else if (commentatorRaw.includes("ritva")) {
+        commentatorKeywords.push("chiddushei haritva", "ריטב\"א", "ריטב״א");
+      } else if (commentatorRaw.includes("ran")) {
+        commentatorKeywords.push("chiddushei haran", "ר\"ן", "ר״ן");
+      }
+
+      for (const amud of ["a", "b"]) {
+        const dafRef = `${tractateName} ${talmudDaf}${amud}`;
+        try {
+          const linksRes = await fetchWithTimeout(
+            `https://www.sefaria.org/api/links/${encodeURIComponent(dafRef)}?with_text=1`,
+            5500
+          );
+          if (!linksRes.ok) continue;
+          const links = await linksRes.json();
+          if (!Array.isArray(links)) continue;
+
+          const matchedLinks = links.filter((lnk) => {
+            const titleFields = [
+              lnk.index_title,
+              lnk.collectiveTitle && lnk.collectiveTitle.en,
+              lnk.collectiveTitle && lnk.collectiveTitle.he,
+              lnk.ref,
+              lnk.heRef
+            ]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase();
+            return commentatorKeywords.some((kw) => titleFields.includes(kw));
+          });
+
+          if (matchedLinks.length > 0) {
+            const lines = matchedLinks
+              .map((lnk) => {
+                const heTxt = Array.isArray(lnk.he) ? lnk.he.flat(Infinity).join(" ") : (lnk.he || "");
+                const enTxt = Array.isArray(lnk.text) ? lnk.text.flat(Infinity).join(" ") : (lnk.text || "");
+                const cleanBody = stripHtmlTags(heTxt || enTxt);
+                const label = lnk.heRef || lnk.ref || "";
+                return cleanBody ? { label, text: cleanBody, isHe: Boolean(stripHtmlTags(heTxt)) } : null;
+              })
+              .filter(Boolean);
+
+            if (lines.length > 0) {
+              const dir = lines[0].isHe ? "rtl" : "ltr";
+              readerBoxEl.innerHTML = `
+                <div style="font-weight:700;margin-bottom:10px;color:var(--accent-primary);">
+                  ${escapeHtml(baseBook)} — ${escapeHtml(dafRef)} <span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">(Sefaria Links)</span>
+                </div>
+                <div dir="${dir}" style="display:flex;flex-direction:column;gap:10px;">
+                  ${lines
+                    .slice(0, 50)
+                    .map((item, idx) => `<p><strong>${idx + 1}. [${escapeHtml(item.label)}]</strong> ${escapeHtml(item.text)}</p>`)
+                    .join("")}
+                </div>
+              `;
+              return true;
+            }
+          }
+        } catch {
+          // Poursuite
+        }
+      }
+      return false;
+    }
+
+    function toggleSplitPaneMode() {
+      const isSplitVisible = dom.torahPane2.style.display !== "none";
+      const nextSplit = !isSplitVisible;
+      dom.torahPane2.style.display = nextSplit ? "flex" : "none";
+      dom.torahSplitContainer.style.gridTemplateColumns = nextSplit ? "" : "1fr";
+      dom.toggleSplitPaneBtn.textContent = nextSplit ? "2 livres côte à côte : ON" : "2 livres côte à côte : OFF";
+      if (!nextSplit) {
+        state.activeLibraryPane = 1;
+      }
+    }
+
+    function stepChapter(paneIndex, delta) {
+      const isPane2 = paneIndex === 2;
+      const inputEl = isPane2 ? dom.torahChapterInput2 : dom.torahChapterInput1;
+      const refEl = isPane2 ? dom.torahRefInput2 : dom.torahRefInput;
+      state.activeLibraryPane = paneIndex;
+      const nextChapter = Math.max(1, (Number(inputEl.value) || 1) + delta);
+      inputEl.value = String(nextChapter);
+      loadTorahPassage(refEl.value, nextChapter, paneIndex);
+    }
+
+    function toggleHiddenTorahLibrary(forceOpen = null) {
+      const shouldOpen =
+        typeof forceOpen === "boolean"
+          ? forceOpen
+          : !dom.hiddenTorahLibrary.classList.contains("open");
+      dom.hiddenTorahLibrary.classList.toggle("open", shouldOpen);
+      if (shouldOpen) {
+        loadTorahBooksIndex();
+      }
+    }
+
+    function bindEvents() {
+      if (window.matchMedia) {
+        const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+        const onThemeChange = () => updateCharts();
+        if (darkQuery.addEventListener) {
+          darkQuery.addEventListener("change", onThemeChange);
+        } else if (darkQuery.addListener) {
+          darkQuery.addListener(onThemeChange);
+        }
+      }
+
+      dom.toggleHiddenLibraryBtn.addEventListener("click", () => toggleHiddenTorahLibrary());
+      dom.closeHiddenLibraryBtn.addEventListener("click", () => toggleHiddenTorahLibrary(false));
+
+      if (dom.localBookFileInput) {
+        dom.localBookFileInput.addEventListener("change", (e) => {
+          handleLocalBookFilesSelected(e.target.files);
+          e.target.value = "";
+        });
+      }
+
+      if (dom.localVideoFileInput) {
+        dom.localVideoFileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file && dom.localVideoFileInfo) {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+            dom.localVideoFileInfo.textContent = `Fichier sélectionné : ${file.name} (${sizeMb} Mo)`;
+            const titleInput = document.getElementById("videoTitle");
+            if (titleInput && !titleInput.value.trim()) {
+              titleInput.value = file.name.replace(/\.[^.]+$/, "");
+            }
+          }
+        });
+      }
+
+      dom.torahSearchInput.addEventListener("input", renderTorahBooksList);
+      dom.torahSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = dom.torahSearchInput.value.trim();
+          if (val) {
+            const targetPane = state.activeLibraryPane === 2 ? 2 : 1;
+            if (targetPane === 2) dom.torahRefInput2.value = val;
+            else dom.torahRefInput.value = val;
+            loadTorahPassage(val, 1, targetPane);
+          }
+        }
+      });
+
+      if (dom.webDeepSearchBtn) {
+        dom.webDeepSearchBtn.addEventListener("click", () => {
+          const val = (dom.torahSearchInput.value || "").trim();
+          const targetPane = state.activeLibraryPane === 2 ? 2 : 1;
+          const activeRef = val || (targetPane === 2 ? dom.torahRefInput2.value : dom.torahRefInput.value);
+          if (activeRef) {
+            if (targetPane === 2) dom.torahRefInput2.value = activeRef;
+            else dom.torahRefInput.value = activeRef;
+            loadTorahPassage(activeRef, 1, targetPane);
+          }
+        });
+      }
+
+      if (dom.libraryCollectionsBar) {
+        dom.libraryCollectionsBar.addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-lib-filter]");
+          if (!chip) return;
+          dom.libraryCollectionsBar.querySelectorAll(".category-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          state.selectedLibraryFilter = chip.getAttribute("data-lib-filter") || "Tous";
+          renderTorahBooksList();
+        });
+      }
+
+      if (dom.toggleSplitPaneBtn) {
+        dom.toggleSplitPaneBtn.addEventListener("click", toggleSplitPaneMode);
+      }
+
+      dom.torahRefInput.addEventListener("focus", () => { state.activeLibraryPane = 1; });
+      dom.torahChapterInput1.addEventListener("focus", () => { state.activeLibraryPane = 1; });
+      dom.loadTorahRefBtn.addEventListener("click", () => {
+        state.activeLibraryPane = 1;
+        loadTorahPassage(dom.torahRefInput.value, Number(dom.torahChapterInput1.value || 1), 1);
+      });
+      if (dom.loadPdfDirectBtn1) {
+        dom.loadPdfDirectBtn1.addEventListener("click", () => {
+          state.activeLibraryPane = 1;
+          loadPdfOnlyForPane(1);
+        });
+      }
+      dom.prevChapterBtn1.addEventListener("click", () => stepChapter(1, -1));
+      dom.nextChapterBtn1.addEventListener("click", () => stepChapter(1, 1));
+      dom.torahChapterInput1.addEventListener("change", () => {
+        state.activeLibraryPane = 1;
+        loadTorahPassage(dom.torahRefInput.value, Number(dom.torahChapterInput1.value || 1), 1);
+      });
+      dom.torahRefInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          state.activeLibraryPane = 1;
+          loadTorahPassage(dom.torahRefInput.value, Number(dom.torahChapterInput1.value || 1), 1);
+        }
+      });
+
+      dom.torahRefInput2.addEventListener("focus", () => { state.activeLibraryPane = 2; });
+      dom.torahChapterInput2.addEventListener("focus", () => { state.activeLibraryPane = 2; });
+      dom.loadTorahRefBtn2.addEventListener("click", () => {
+        state.activeLibraryPane = 2;
+        loadTorahPassage(dom.torahRefInput2.value, Number(dom.torahChapterInput2.value || 1), 2);
+      });
+      if (dom.loadPdfDirectBtn2) {
+        dom.loadPdfDirectBtn2.addEventListener("click", () => {
+          state.activeLibraryPane = 2;
+          loadPdfOnlyForPane(2);
+        });
+      }
+      dom.prevChapterBtn2.addEventListener("click", () => stepChapter(2, -1));
+      dom.nextChapterBtn2.addEventListener("click", () => stepChapter(2, 1));
+      dom.torahChapterInput2.addEventListener("change", () => {
+        state.activeLibraryPane = 2;
+        loadTorahPassage(dom.torahRefInput2.value, Number(dom.torahChapterInput2.value || 1), 2);
+      });
+      dom.torahRefInput2.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          state.activeLibraryPane = 2;
+          loadTorahPassage(dom.torahRefInput2.value, Number(dom.torahChapterInput2.value || 1), 2);
+        }
+      });
+
+      if (dom.loadParashaHebcalBtn) {
+        dom.loadParashaHebcalBtn.addEventListener("click", loadParashaFromHebcal);
+      }
+
+      dom.categoriesBar.addEventListener("click", (e) => {
+        const chip = e.target.closest(".category-chip");
+        if (!chip) return;
+
+        document.querySelectorAll(".category-chip").forEach((btn) => btn.classList.remove("active"));
+        chip.classList.add("active");
+        state.selectedCategory = chip.getAttribute("data-category");
+        renderVideos();
+      });
+
+      dom.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderVideos();
+      });
+
+      dom.resetHomeBtn.addEventListener("click", () => {
+        state.selectedCategory = "Toutes";
+        state.searchQuery = "";
+        dom.searchInput.value = "";
+        document.querySelectorAll(".category-chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-category") === "Toutes");
+        });
+        renderVideos();
+      });
+
+      dom.closeWatchModalBtn.addEventListener("click", closeWatchModal);
+      dom.shareVideoBtn.addEventListener("click", handleShareVideo);
+      dom.watchModal.addEventListener("click", (e) => {
+        if (e.target === dom.watchModal) closeWatchModal();
+      });
+
+      dom.openUploadModalBtn.addEventListener("click", openUploadModal);
+      dom.closeUploadModalBtn.addEventListener("click", closeUploadModal);
+      dom.cancelUploadBtn.addEventListener("click", closeUploadModal);
+      dom.uploadModal.addEventListener("click", (e) => {
+        if (e.target === dom.uploadModal) closeUploadModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (dom.watchModal.classList.contains("open")) closeWatchModal();
+          if (dom.uploadModal.classList.contains("open")) closeUploadModal();
+        }
+      });
+
+      dom.commentForm.addEventListener("submit", handleCommentSubmit);
+      dom.uploadVideoForm.addEventListener("submit", handleUploadSubmit);
+    }
+
+    bindEvents();
+    loadVideos();
+  </script>
+</body>
+</html>
